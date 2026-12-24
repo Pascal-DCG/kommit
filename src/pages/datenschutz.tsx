@@ -56,7 +56,27 @@ export default function DatenschutzPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">4. Speicherdauer</h2>
+          <h2 className="text-lg font-semibold">4. Externe Ortssuche</h2>
+          <p className="text-sm text-muted-foreground">
+            Damit Orte gefunden werden, fragt dein Browser diese Dienste direkt
+            ab. Dabei wird technisch bedingt auch deine IP-Adresse uebertragen.
+            Deinen Namen und deine Telefonnummer uebermitteln wir nicht.
+          </p>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>
+              <strong>Photon (komoot)</strong> — erhaelt den Text, den du in ein
+              Ortsfeld eingibst, schon waehrend du tippst.
+            </li>
+            <li>
+              <strong>Nominatim (OpenStreetMap Foundation)</strong> — erhaelt
+              deine GPS-Position, wenn du den Standort-Button antippst, um daraus
+              eine Adresse zu bilden.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">5. Speicherdauer</h2>
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             <li>
               Aktive Eintraege werden 24 Stunden nach Abfahrtszeit automatisch
@@ -70,7 +90,7 @@ export default function DatenschutzPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">5. Deine Rechte</h2>
+          <h2 className="text-lg font-semibold">6. Deine Rechte</h2>
           <p className="text-sm text-muted-foreground">
             Du hast das Recht auf Auskunft, Berichtigung und Loeschung deiner
             Daten. Du kannst dein Konto jederzeit in den Einstellungen loeschen.
@@ -79,7 +99,7 @@ export default function DatenschutzPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">6. Cookies</h2>
+          <h2 className="text-lg font-semibold">7. Cookies</h2>
           <p className="text-sm text-muted-foreground">
             Kommit verwendet keine Tracking-Cookies. Es werden ausschliesslich
             technisch notwendige Daten im Local Storage gespeichert
