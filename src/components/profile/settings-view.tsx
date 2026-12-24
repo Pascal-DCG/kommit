@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { Bell, BellOff, Info, LogOut, Shield, Smartphone } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { FavoritePlaces } from "@/components/profile/favorite-places";
 import { usePush } from "@/hooks/use-push";
 import type { Profile } from "@/types";
 
@@ -72,6 +73,8 @@ export function SettingsView({
           </span>
         </button>
       </Card>
+
+      <FavoritePlaces userId={userId} />
 
       <Card className="divide-y p-0">
         <button

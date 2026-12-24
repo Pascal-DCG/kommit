@@ -30,6 +30,11 @@ export default function DatenschutzPage() {
               Nutzer sichtbar.
             </li>
             <li>
+              <strong>Favoriten-Orte</strong> — Orte, die du selbst speicherst
+              (Name, Ortsname und Koordinaten). In der App nur fuer dich
+              sichtbar und jederzeit in den Einstellungen loeschbar.
+            </li>
+            <li>
               <strong>Push-Subscription-Daten</strong> — Endpoint und Schluessel
               fuer Web-Push-Benachrichtigungen, gespeichert pro Geraet.
             </li>

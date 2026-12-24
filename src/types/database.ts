@@ -141,6 +141,29 @@ export interface Database {
           notes?: string | null;
         };
       };
+      favorite_places: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string | null;
+          label: string;
+          city: string;
+          lat: number | null;
+          lng: number | null;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          name?: string | null;
+          label: string;
+          city: string;
+          lat: number | null;
+          lng: number | null;
+        };
+        Update: {
+          name?: string | null;
+        };
+      };
       push_subscriptions: {
         Row: {
           id: string;

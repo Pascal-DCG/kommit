@@ -132,6 +132,7 @@ export function useGeocoding() {
   );
 
   const clearSuggestions = useCallback(() => {
+    abortRef.current?.abort();
     setSuggestions([]);
   }, []);
 

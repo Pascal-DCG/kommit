@@ -3,8 +3,10 @@ import { Car, Hand, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { AutocompleteInput } from "@/components/location/autocomplete-input";
 import { GpsButton } from "@/components/location/gps-button";
+import { PlaceField } from "@/components/location/place-field";
+import { useAuthContext } from "@/hooks/use-auth-context";
+import { useFavoritePlaces } from "@/hooks/use-favorite-places";
 import { resolvePlace, type GeocodingResult } from "@/hooks/use-geocoding";
 import type { ListingType } from "@/types";
 
@@ -28,6 +30,10 @@ export function ListingForm({
   onSubmit,
   submitLabel = "Einstellen",
 }: ListingFormProps) {
+  const { user } = useAuthContext();
+  const { favorites, addFavorite, removeFavorite } = useFavoritePlaces(
+    user?.id,
+  );
   const [type, setType] = useState<ListingType>(
     initialData?.type ?? "angebot",
   );
@@ -80,9 +86,14 @@ export function ListingForm({
     }
   };
 
-  const handleGpsResult = (result: GeocodingResult) => {
-    setOrigin(result);
-    setOriginText(result.label);
+  const changeOrigin = (text: string, place: GeocodingResult | null) => {
+    setOriginText(text);
+    setOrigin(place);
+  };
+
+  const changeDestination = (text: string, place: GeocodingResult | null) => {
+    setDestText(text);
+    setDestination(place);
   };
 
   return (
@@ -114,38 +125,30 @@ export function ListingForm({
         </button>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="origin">Von wo?</Label>
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <AutocompleteInput
-              id="origin"
-              value={originText}
-              onChange={(v) => {
-                setOriginText(v);
-                if (origin && v !== origin.label) setOrigin(null);
-              }}
-              onSelect={(r) => setOrigin(r)}
-              placeholder="Ort eingeben..."
-            />
-          </div>
-          <GpsButton onResult={handleGpsResult} />
-        </div>
-      </div>
+      <PlaceField
+        id="origin"
+        label="Von wo?"
+        placeholder="Ort eingeben..."
+        text={originText}
+        place={origin}
+        onChange={changeOrigin}
+        favorites={favorites}
+        onAddFavorite={addFavorite}
+        onRemoveFavorite={removeFavorite}
+        action={<GpsButton onResult={(r) => changeOrigin(r.label, r)} />}
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="destination">Wohin?</Label>
-        <AutocompleteInput
-          id="destination"
-          value={destText}
-          onChange={(v) => {
-            setDestText(v);
-            if (destination && v !== destination.label) setDestination(null);
-          }}
-          onSelect={(r) => setDestination(r)}
-          placeholder="Zielort eingeben..."
-        />
-      </div>
+      <PlaceField
+        id="destination"
+        label="Wohin?"
+        placeholder="Zielort eingeben..."
+        text={destText}
+        place={destination}
+        onChange={changeDestination}
+        favorites={favorites}
+        onAddFavorite={addFavorite}
+        onRemoveFavorite={removeFavorite}
+      />
 
       <div className="space-y-2">
         <Label htmlFor="departure">Wann?</Label>
