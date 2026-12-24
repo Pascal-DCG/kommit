@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { ChipRow } from "@/components/common/chip-row";
 import { AutocompleteInput } from "@/components/location/autocomplete-input";
 import { resolvePlace, type GeocodingResult } from "@/hooks/use-geocoding";
 import type { FavoritePlace } from "@/types";
@@ -105,27 +106,15 @@ export function PlaceField({
       </div>
 
       {favorites.length > 0 && (
-        <div
-          role="group"
-          aria-label={`Favoriten: ${label}`}
-          className="flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {favorites.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={f.id === saved?.id}
-              className={`h-10 max-w-48 shrink-0 truncate rounded-full border px-4 text-sm font-medium transition-colors ${
-                f.id === saved?.id
-                  ? "border-primary bg-primary/10"
-                  : "border-transparent bg-muted"
-              }`}
-              onClick={() => selectFavorite(f)}
-            >
-              {f.name ?? f.label}
-            </button>
-          ))}
-        </div>
+        <ChipRow
+          label={`Favoriten: ${label}`}
+          chips={favorites.map((f) => ({
+            key: f.id,
+            label: f.name ?? f.label,
+            selected: f.id === saved?.id,
+            onSelect: () => selectFavorite(f),
+          }))}
+        />
       )}
 
       {error && <p className="text-sm text-destructive">{error}</p>}

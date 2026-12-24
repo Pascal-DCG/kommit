@@ -4,11 +4,26 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { GpsButton } from "@/components/location/gps-button";
+import { ChipRow } from "@/components/common/chip-row";
 import { PlaceField } from "@/components/location/place-field";
 import { useAuthContext } from "@/hooks/use-auth-context";
 import { useFavoritePlaces } from "@/hooks/use-favorite-places";
 import { resolvePlace, type GeocodingResult } from "@/hooks/use-geocoding";
+import {
+  inMinutes,
+  nextOccurrence,
+  rememberDeparture,
+  slotLabel,
+  toInputValue,
+  usualSlots,
+} from "@/lib/departure-times";
 import type { ListingType } from "@/types";
+
+const RELATIVE_TIMES = [
+  { minutes: 15, label: "in 15 Min" },
+  { minutes: 30, label: "in 30 Min" },
+  { minutes: 60, label: "in 1 Std" },
+];
 
 export interface ListingFormData {
   type: ListingType;
@@ -52,10 +67,24 @@ export function ListingForm({
   const [departureAt, setDepartureAt] = useState(
     initialData?.departureAt ?? "",
   );
+  // Zuletzt angetippte Schnellauswahl; null, sobald die Zeit von Hand geaendert wird
+  const [timeChip, setTimeChip] = useState<string | null>(null);
+  const [slots] = useState(usualSlots);
   const [seats, setSeats] = useState(initialData?.seats ?? 3);
   const [notes, setNotes] = useState(initialData?.notes ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const timeChips = [
+    ...RELATIVE_TIMES.map((t) => ({
+      label: t.label,
+      value: () => inMinutes(t.minutes),
+    })),
+    ...slots.map((slot) => ({
+      label: slotLabel(slot),
+      value: () => nextOccurrence(slot),
+    })),
+  ];
 
   const canSubmit =
     !loading && !!originText.trim() && !!destText.trim() && !!departureAt;
@@ -79,6 +108,11 @@ export function ListingForm({
         seats,
         notes,
       });
+      // Spontane Zeiten ("in 15 Min") sind keine Gewohnheit
+      const spontaneous = RELATIVE_TIMES.some((t) => t.label === timeChip);
+      if (!spontaneous && departureAt !== initialData?.departureAt) {
+        rememberDeparture(departureAt);
+      }
     } catch (err) {
       setError((err as Error).message || "Etwas ist schiefgelaufen.");
     } finally {
@@ -156,9 +190,24 @@ export function ListingForm({
           id="departure"
           type="datetime-local"
           value={departureAt}
-          onChange={(e) => setDepartureAt(e.target.value)}
-          min={new Date().toISOString().slice(0, 16)}
+          onChange={(e) => {
+            setDepartureAt(e.target.value);
+            setTimeChip(null);
+          }}
+          min={toInputValue(new Date())}
           required
+        />
+        <ChipRow
+          label="Schnellauswahl: Wann?"
+          chips={timeChips.map((c) => ({
+            key: c.label,
+            label: c.label,
+            selected: c.label === timeChip,
+            onSelect: () => {
+              setDepartureAt(c.value());
+              setTimeChip(c.label);
+            },
+          }))}
         />
       </div>
 

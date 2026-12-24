@@ -83,7 +83,9 @@ export default function DatenschutzPage() {
           <p className="text-sm text-muted-foreground">
             Kommit verwendet keine Tracking-Cookies. Es werden ausschliesslich
             technisch notwendige Daten im Local Storage gespeichert
-            (Authentifizierungs-Token, Onboarding-Status).
+            (Authentifizierungs-Token, Onboarding-Status, deine ueblichen
+            Abfahrtszeiten als Vorschlaege). Die Abfahrtszeiten bleiben auf
+            deinem Geraet und werden beim Abmelden geloescht.
           </p>
         </section>
       </div>

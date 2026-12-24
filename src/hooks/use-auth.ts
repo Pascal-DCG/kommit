@@ -8,6 +8,7 @@ import {
   disableDemoMode,
   isDemoMode,
 } from "@/lib/demo";
+import { forgetDepartures } from "@/lib/departure-times";
 import type { Profile } from "@/types";
 
 interface AuthState {
@@ -216,6 +217,7 @@ export function useAuth() {
       window.location.reload();
       return;
     }
+    forgetDepartures();
     await supabase.auth.signOut();
   }, [demo]);
 
