@@ -52,6 +52,11 @@ export default function DatenschutzPage() {
               <strong>Telegram</strong> — Zustellung des
               Verifizierungscodes (OTP) an dein Telegram-Konto.
             </li>
+            <li>
+              <strong>Vercel Inc. (USA)</strong> — Hosting der App. Beim Aufruf
+              werden technisch notwendige Zugriffsdaten verarbeitet, darunter
+              deine IP-Adresse.
+            </li>
           </ul>
         </section>
 
