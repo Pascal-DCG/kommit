@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { Bell, BellOff, Info, LogOut, Shield, Smartphone } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DeleteAccount } from "@/components/profile/delete-account";
 import { FavoritePlaces } from "@/components/profile/favorite-places";
 import { usePush } from "@/hooks/use-push";
 import type { Profile } from "@/types";
@@ -11,6 +12,7 @@ interface SettingsViewProps {
   userId: string;
   onToggleShowPhone: (value: boolean) => Promise<void>;
   onSignOut: () => void;
+  onDeleteAccount: () => Promise<void>;
 }
 
 export function SettingsView({
@@ -18,6 +20,7 @@ export function SettingsView({
   userId,
   onToggleShowPhone,
   onSignOut,
+  onDeleteAccount,
 }: SettingsViewProps) {
   const navigate = useNavigate();
   const { isSupported, isSubscribed, subscribe, unsubscribe } = usePush({
@@ -117,6 +120,8 @@ export function SettingsView({
         <LogOut className="mr-2 h-4 w-4" />
         Abmelden
       </Button>
+
+      <DeleteAccount onDelete={onDeleteAccount} />
     </div>
   );
 }

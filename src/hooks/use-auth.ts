@@ -221,6 +221,18 @@ export function useAuth() {
     await supabase.auth.signOut();
   }, [demo]);
 
+  const deleteAccount = useCallback(async () => {
+    if (!demo) {
+      const { error } = await supabase.functions.invoke("delete-account");
+      if (error) {
+        throw new Error(
+          await edgeErrorMessage(error, "Konto konnte nicht geloescht werden."),
+        );
+      }
+    }
+    await signOut();
+  }, [demo, signOut]);
+
   return {
     ...state,
     sendOtp,
@@ -228,6 +240,7 @@ export function useAuth() {
     completeProfile,
     updateProfile,
     signOut,
+    deleteAccount,
     isAuthenticated: !!state.session,
   };
 }

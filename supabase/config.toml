@@ -415,3 +415,6 @@ verify_jwt = false
 
 [functions.send-push]
 verify_jwt = true   # Push nur für eingeloggte User
+
+[functions.delete-account]
+verify_jwt = true   # User-ID kommt aus dem Token
