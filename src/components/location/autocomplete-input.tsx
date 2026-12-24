@@ -8,6 +8,7 @@ interface AutocompleteInputProps {
   onSelect: (result: GeocodingResult) => void;
   placeholder?: string;
   id?: string;
+  className?: string;
 }
 
 export function AutocompleteInput({
@@ -16,15 +17,19 @@ export function AutocompleteInput({
   onSelect,
   placeholder,
   id,
+  className,
 }: AutocompleteInputProps) {
   const { suggestions, search, clearSuggestions } = useGeocoding();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const typedRef = useRef<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     clearTimeout(debounceRef.current);
-    if (value.length >= 2) {
+    // Nur bei getipptem Text suchen, nicht wenn Vorschlag, Favorit oder GPS
+    // das Feld gefuellt haben — sonst verdeckt die Liste das naechste Feld.
+    if (value === typedRef.current && value.length >= 2) {
       debounceRef.current = setTimeout(() => {
         search(value);
         setOpen(true);
@@ -54,10 +59,14 @@ export function AutocompleteInput({
       <Input
         id={id}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          typedRef.current = e.target.value;
+          onChange(e.target.value);
+        }}
         onFocus={() => suggestions.length > 0 && setOpen(true)}
         placeholder={placeholder}
         autoComplete="off"
+        className={className}
       />
       {open && suggestions.length > 0 && (
         <ul className="absolute z-50 mt-1 max-h-48 w-full overflow-auto rounded-lg border bg-card shadow-md">
@@ -67,8 +76,8 @@ export function AutocompleteInput({
                 type="button"
                 className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
                 onClick={() => {
+                  typedRef.current = null;
                   onSelect(s);
-                  onChange(s.label);
                   setOpen(false);
                   clearSuggestions();
                 }}

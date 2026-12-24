@@ -3,10 +3,27 @@ import { Car, Hand, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { AutocompleteInput } from "@/components/location/autocomplete-input";
 import { GpsButton } from "@/components/location/gps-button";
-import type { GeocodingResult } from "@/hooks/use-geocoding";
+import { ChipRow } from "@/components/common/chip-row";
+import { PlaceField } from "@/components/location/place-field";
+import { useAuthContext } from "@/hooks/use-auth-context";
+import { useFavoritePlaces } from "@/hooks/use-favorite-places";
+import { resolvePlace, type GeocodingResult } from "@/hooks/use-geocoding";
+import {
+  inMinutes,
+  nextOccurrence,
+  rememberDeparture,
+  slotLabel,
+  toInputValue,
+  usualSlots,
+} from "@/lib/departure-times";
 import type { ListingType } from "@/types";
+
+const RELATIVE_TIMES = [
+  { minutes: 15, label: "in 15 Min" },
+  { minutes: 30, label: "in 30 Min" },
+  { minutes: 60, label: "in 1 Std" },
+];
 
 export interface ListingFormData {
   type: ListingType;
@@ -28,6 +45,10 @@ export function ListingForm({
   onSubmit,
   submitLabel = "Einstellen",
 }: ListingFormProps) {
+  const { user } = useAuthContext();
+  const { favorites, addFavorite, removeFavorite } = useFavoritePlaces(
+    user?.id,
+  );
   const [type, setType] = useState<ListingType>(
     initialData?.type ?? "angebot",
   );
@@ -46,19 +67,52 @@ export function ListingForm({
   const [departureAt, setDepartureAt] = useState(
     initialData?.departureAt ?? "",
   );
+  // Zuletzt angetippte Schnellauswahl; null, sobald die Zeit von Hand geaendert wird
+  const [timeChip, setTimeChip] = useState<string | null>(null);
+  const [slots] = useState(usualSlots);
   const [seats, setSeats] = useState(initialData?.seats ?? 3);
   const [notes, setNotes] = useState(initialData?.notes ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const timeChips = [
+    ...RELATIVE_TIMES.map((t) => ({
+      label: t.label,
+      value: () => inMinutes(t.minutes),
+    })),
+    ...slots.map((slot) => ({
+      label: slotLabel(slot),
+      value: () => nextOccurrence(slot),
+    })),
+  ];
+
+  const canSubmit =
+    !loading && !!originText.trim() && !!destText.trim() && !!departureAt;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!origin || !destination || !departureAt) return;
+    if (!canSubmit) return;
 
     setError("");
     setLoading(true);
     try {
-      await onSubmit({ type, origin, destination, departureAt, seats, notes });
+      const [from, to] = await Promise.all([
+        origin ?? resolvePlace(originText),
+        destination ?? resolvePlace(destText),
+      ]);
+      await onSubmit({
+        type,
+        origin: from,
+        destination: to,
+        departureAt,
+        seats,
+        notes,
+      });
+      // Spontane Zeiten ("in 15 Min") sind keine Gewohnheit
+      const spontaneous = RELATIVE_TIMES.some((t) => t.label === timeChip);
+      if (!spontaneous && departureAt !== initialData?.departureAt) {
+        rememberDeparture(departureAt);
+      }
     } catch (err) {
       setError((err as Error).message || "Etwas ist schiefgelaufen.");
     } finally {
@@ -66,9 +120,14 @@ export function ListingForm({
     }
   };
 
-  const handleGpsResult = (result: GeocodingResult) => {
-    setOrigin(result);
-    setOriginText(result.label);
+  const changeOrigin = (text: string, place: GeocodingResult | null) => {
+    setOriginText(text);
+    setOrigin(place);
+  };
+
+  const changeDestination = (text: string, place: GeocodingResult | null) => {
+    setDestText(text);
+    setDestination(place);
   };
 
   return (
@@ -100,38 +159,30 @@ export function ListingForm({
         </button>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="origin">Von wo?</Label>
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <AutocompleteInput
-              id="origin"
-              value={originText}
-              onChange={(v) => {
-                setOriginText(v);
-                if (origin && v !== origin.label) setOrigin(null);
-              }}
-              onSelect={(r) => setOrigin(r)}
-              placeholder="Ort eingeben..."
-            />
-          </div>
-          <GpsButton onResult={handleGpsResult} />
-        </div>
-      </div>
+      <PlaceField
+        id="origin"
+        label="Von wo?"
+        placeholder="Ort eingeben..."
+        text={originText}
+        place={origin}
+        onChange={changeOrigin}
+        favorites={favorites}
+        onAddFavorite={addFavorite}
+        onRemoveFavorite={removeFavorite}
+        action={<GpsButton onResult={(r) => changeOrigin(r.label, r)} />}
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="destination">Wohin?</Label>
-        <AutocompleteInput
-          id="destination"
-          value={destText}
-          onChange={(v) => {
-            setDestText(v);
-            if (destination && v !== destination.label) setDestination(null);
-          }}
-          onSelect={(r) => setDestination(r)}
-          placeholder="Zielort eingeben..."
-        />
-      </div>
+      <PlaceField
+        id="destination"
+        label="Wohin?"
+        placeholder="Zielort eingeben..."
+        text={destText}
+        place={destination}
+        onChange={changeDestination}
+        favorites={favorites}
+        onAddFavorite={addFavorite}
+        onRemoveFavorite={removeFavorite}
+      />
 
       <div className="space-y-2">
         <Label htmlFor="departure">Wann?</Label>
@@ -139,9 +190,24 @@ export function ListingForm({
           id="departure"
           type="datetime-local"
           value={departureAt}
-          onChange={(e) => setDepartureAt(e.target.value)}
-          min={new Date().toISOString().slice(0, 16)}
+          onChange={(e) => {
+            setDepartureAt(e.target.value);
+            setTimeChip(null);
+          }}
+          min={toInputValue(new Date())}
           required
+        />
+        <ChipRow
+          label="Schnellauswahl: Wann?"
+          chips={timeChips.map((c) => ({
+            key: c.label,
+            label: c.label,
+            selected: c.label === timeChip,
+            onSelect: () => {
+              setDepartureAt(c.value());
+              setTimeChip(c.label);
+            },
+          }))}
         />
       </div>
 
@@ -188,7 +254,7 @@ export function ListingForm({
         type="submit"
         className="w-full"
         size="lg"
-        disabled={loading || !origin || !destination || !departureAt}
+        disabled={!canSubmit}
       >
         {loading ? "Wird eingestellt..." : submitLabel}
       </Button>

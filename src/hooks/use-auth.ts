@@ -8,6 +8,7 @@ import {
   disableDemoMode,
   isDemoMode,
 } from "@/lib/demo";
+import { forgetDepartures } from "@/lib/departure-times";
 import type { Profile } from "@/types";
 
 interface AuthState {
@@ -216,8 +217,21 @@ export function useAuth() {
       window.location.reload();
       return;
     }
+    forgetDepartures();
     await supabase.auth.signOut();
   }, [demo]);
+
+  const deleteAccount = useCallback(async () => {
+    if (!demo) {
+      const { error } = await supabase.functions.invoke("delete-account");
+      if (error) {
+        throw new Error(
+          await edgeErrorMessage(error, "Konto konnte nicht geloescht werden."),
+        );
+      }
+    }
+    await signOut();
+  }, [demo, signOut]);
 
   return {
     ...state,
@@ -226,6 +240,7 @@ export function useAuth() {
     completeProfile,
     updateProfile,
     signOut,
+    deleteAccount,
     isAuthenticated: !!state.session,
   };
 }

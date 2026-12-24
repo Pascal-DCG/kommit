@@ -14,11 +14,15 @@ export interface MatchResult {
 }
 
 function haversineKm(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number,
+  lat1: number | null,
+  lng1: number | null,
+  lat2: number | null,
+  lng2: number | null,
 ): number {
+  // Ohne Koordinaten kein Match
+  if (lat1 === null || lng1 === null || lat2 === null || lng2 === null) {
+    return Infinity;
+  }
   const r = 6371;
   const toRad = (d: number) => (d * Math.PI) / 180;
   const dlat = toRad(lat2 - lat1);

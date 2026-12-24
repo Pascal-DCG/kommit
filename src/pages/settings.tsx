@@ -6,7 +6,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { ROUTES } from "@/lib/constants";
 
 export default function SettingsPage() {
-  const { profile, user, signOut } = useAuthContext();
+  const { profile, user, signOut, deleteAccount } = useAuthContext();
   const { updateProfile } = useProfile();
 
   if (!profile || !user) return <Navigate to={ROUTES.LOGIN} replace />;
@@ -21,6 +21,7 @@ export default function SettingsPage() {
             await updateProfile({ show_phone: value });
           }}
           onSignOut={signOut}
+          onDeleteAccount={deleteAccount}
         />
       </div>
     </AppShell>
