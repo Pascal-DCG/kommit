@@ -67,8 +67,9 @@ export function AutocompleteInput({
                 type="button"
                 className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
                 onClick={() => {
-                  onSelect(s);
+                  // onChange zuerst: es verwirft den bisher gewaehlten Ort
                   onChange(s.label);
+                  onSelect(s);
                   setOpen(false);
                   clearSuggestions();
                 }}

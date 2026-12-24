@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { AutocompleteInput } from "@/components/location/autocomplete-input";
 import { GpsButton } from "@/components/location/gps-button";
-import type { GeocodingResult } from "@/hooks/use-geocoding";
+import { resolvePlace, type GeocodingResult } from "@/hooks/use-geocoding";
 import type { ListingType } from "@/types";
 
 export interface ListingFormData {
@@ -51,14 +51,28 @@ export function ListingForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const canSubmit =
+    !loading && !!originText.trim() && !!destText.trim() && !!departureAt;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!origin || !destination || !departureAt) return;
+    if (!canSubmit) return;
 
     setError("");
     setLoading(true);
     try {
-      await onSubmit({ type, origin, destination, departureAt, seats, notes });
+      const [from, to] = await Promise.all([
+        origin ?? resolvePlace(originText),
+        destination ?? resolvePlace(destText),
+      ]);
+      await onSubmit({
+        type,
+        origin: from,
+        destination: to,
+        departureAt,
+        seats,
+        notes,
+      });
     } catch (err) {
       setError((err as Error).message || "Etwas ist schiefgelaufen.");
     } finally {
@@ -188,7 +202,7 @@ export function ListingForm({
         type="submit"
         className="w-full"
         size="lg"
-        disabled={loading || !origin || !destination || !departureAt}
+        disabled={!canSubmit}
       >
         {loading ? "Wird eingestellt..." : submitLabel}
       </Button>
