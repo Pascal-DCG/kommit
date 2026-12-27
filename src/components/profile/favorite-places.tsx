@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, MapPin, MapPinOff, Pencil, Trash2 } from "lucide-react";
+import { Check, MapPin, MapPinOff, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -72,23 +72,42 @@ export function FavoritePlaces({ userId }: { userId: string }) {
           editingId === f.id ? (
             <form
               key={f.id}
-              className="flex items-center gap-2 px-4 py-3"
+              className="space-y-2 px-4 py-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 run(() => updateFavorite(f.id, { name: name.trim() || null }));
               }}
             >
-              <Input
-                autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="z.B. Zuhause"
-                maxLength={40}
-                aria-label={`Name fuer ${f.label}`}
-              />
-              <Button type="submit" size="icon" aria-label="Name speichern">
-                <Check />
-              </Button>
+              <p className="break-words text-sm">{f.label}</p>
+              <label
+                htmlFor="favorite-name"
+                className="block text-xs text-muted-foreground"
+              >
+                Eigener Name
+              </label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="favorite-name"
+                  autoFocus
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => e.key === "Escape" && setEditingId(null)}
+                  placeholder={`z.B. ${f.label}`}
+                  maxLength={40}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Abbrechen"
+                  onClick={() => setEditingId(null)}
+                >
+                  <X />
+                </Button>
+                <Button type="submit" size="icon" aria-label="Name speichern">
+                  <Check />
+                </Button>
+              </div>
             </form>
           ) : (
             <div key={f.id} className="py-2">
