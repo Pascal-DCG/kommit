@@ -4,7 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ListingDetail } from "@/components/listing/listing-detail";
 import { useAuthContext } from "@/hooks/use-auth-context";
 import { useListings } from "@/hooks/use-listings";
-import { supabase } from "@/lib/supabase";
+import { loadProfiles } from "@/lib/profiles";
 import { ROUTES } from "@/lib/constants";
 import type { Listing, Profile } from "@/types";
 
@@ -23,12 +23,8 @@ export default function DetailPage() {
       const data = await getListing(id);
       setListing(data);
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", data.user_id)
-        .single();
-      setOwnerProfile(profile);
+      const [profile] = await loadProfiles([data.user_id]);
+      setOwnerProfile(profile ?? null);
     } catch {
       navigate(ROUTES.HOME);
     } finally {

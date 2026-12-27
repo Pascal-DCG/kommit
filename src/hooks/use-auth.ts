@@ -10,6 +10,7 @@ import {
 } from "@/lib/demo";
 import { forgetDepartures } from "@/lib/departure-times";
 import { forgetTrips } from "@/lib/recent-trips";
+import { loadProfiles } from "@/lib/profiles";
 import type { Profile } from "@/types";
 
 interface AuthState {
@@ -61,12 +62,8 @@ export function useAuth() {
   );
 
   const fetchProfile = useCallback(async (userId: string) => {
-    const { data } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", userId)
-      .single();
-    return data;
+    const [profile] = await loadProfiles([userId]);
+    return profile ?? null;
   }, []);
 
   useEffect(() => {
