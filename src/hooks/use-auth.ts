@@ -96,12 +96,14 @@ export function useAuth() {
         // Bei frischem Login loading true halten, bis das Profil geladen ist —
         // sonst wuerde ein neuer User (isNewUser noch nicht bekannt) kurz zur
         // Liste navigiert statt zum Profil-Setup. Bei Token-Refresh kein Flackern.
+        // SIGNED_IN kommt auch, wenn die App wieder sichtbar wird. Dann bleibt die
+        // Seite stehen, sonst ginge z.B. ein offener Passkey-Dialog verloren.
         const freshLogin = event === "SIGNED_IN" || event === "INITIAL_SESSION";
         setState((s) => ({
           ...s,
           session,
           user,
-          loading: freshLogin ? true : s.loading,
+          loading: (freshLogin && s.user?.id !== user.id) || s.loading,
         }));
         setTimeout(() => {
           fetchProfile(user.id).then((profile) => {
