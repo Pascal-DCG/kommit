@@ -171,6 +171,25 @@ export interface Database {
           address?: string | null;
         };
       };
+      legal_contact: {
+        Row: {
+          id: true;
+          name: string;
+          address: string;
+          email: string;
+        };
+        Insert: {
+          id?: true;
+          name: string;
+          address: string;
+          email: string;
+        };
+        Update: {
+          name?: string;
+          address?: string;
+          email?: string;
+        };
+      };
       push_subscriptions: {
         Row: {
           id: string;

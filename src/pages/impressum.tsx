@@ -1,3 +1,4 @@
+import { LegalContactInfo } from "@/components/common/legal-contact";
 import { AppShell } from "@/components/layout/app-shell";
 
 export default function ImpressumPage() {
@@ -8,20 +9,7 @@ export default function ImpressumPage() {
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Angaben gemaess § 5 TMG</h2>
-          <p className="text-sm text-muted-foreground">
-            [Name]
-            <br />
-            [Strasse und Hausnummer]
-            <br />
-            [PLZ Ort]
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">Kontakt</h2>
-          <p className="text-sm text-muted-foreground">
-            E-Mail: [E-Mail-Adresse]
-          </p>
+          <LegalContactInfo />
         </section>
 
         <section className="space-y-2">
@@ -29,9 +17,7 @@ export default function ImpressumPage() {
             Verantwortlich fuer den Inhalt nach § 55 Abs. 2 RStV
           </h2>
           <p className="text-sm text-muted-foreground">
-            [Name]
-            <br />
-            [Anschrift]
+            Siehe Angaben oben.
           </p>
         </section>
 

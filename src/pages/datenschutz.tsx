@@ -1,3 +1,4 @@
+import { LegalContactInfo } from "@/components/common/legal-contact";
 import { AppShell } from "@/components/layout/app-shell";
 
 export default function DatenschutzPage() {
@@ -8,9 +9,7 @@ export default function DatenschutzPage() {
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">1. Verantwortlicher</h2>
-          <p className="text-sm text-muted-foreground">
-            [Name und Anschrift des Verantwortlichen hier einfuegen]
-          </p>
+          <LegalContactInfo />
         </section>
 
         <section className="space-y-2">
