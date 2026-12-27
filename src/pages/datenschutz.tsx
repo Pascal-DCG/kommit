@@ -75,7 +75,9 @@ export default function DatenschutzPage() {
             <li>
               <strong>Nominatim (OpenStreetMap Foundation)</strong> — erhaelt
               deine GPS-Position, wenn du den Standort-Button antippst, um daraus
-              eine Adresse zu bilden.
+              eine Adresse zu bilden. Antwortet Photon nicht, erhaelt Nominatim
+              ausserdem den eingegebenen Ort, wenn du „Mit OpenStreetMap suchen“
+              antippst oder einen Eintrag bzw. Favoriten speicherst.
             </li>
           </ul>
           <p className="text-sm text-muted-foreground">

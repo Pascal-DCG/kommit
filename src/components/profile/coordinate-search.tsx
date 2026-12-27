@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGeocoding, type GeocodingResult } from "@/hooks/use-geocoding";
 
@@ -13,7 +14,14 @@ export function CoordinateSearch({
   initialQuery,
   onSelect,
 }: CoordinateSearchProps) {
-  const { suggestions, loading, search, clearSuggestions } = useGeocoding();
+  const {
+    suggestions,
+    loading,
+    failed,
+    search,
+    searchFallback,
+    clearSuggestions,
+  } = useGeocoding();
   const [query, setQuery] = useState(initialQuery);
   const [searched, setSearched] = useState("");
   const [saving, setSaving] = useState(false);
@@ -69,10 +77,24 @@ export function CoordinateSearch({
       )}
       <p role="status" className="text-xs text-muted-foreground">
         {loading && "Suche..."}
-        {nothingFound && searched && "Kein Ort gefunden. Versuche es mit Strasse und Ort."}
+        {nothingFound &&
+          searched &&
+          (failed
+            ? "Die Ortssuche antwortet gerade nicht."
+            : "Kein Ort gefunden. Versuche es mit Strasse und Ort.")}
         {suggestions.length > 0 &&
           "Es werden nur die Koordinaten uebernommen, dein Text bleibt."}
       </p>
+      {nothingFound && searched && failed && (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-full"
+          onClick={() => searchFallback(searched)}
+        >
+          Mit OpenStreetMap suchen
+        </Button>
+      )}
     </div>
   );
 }
