@@ -61,7 +61,7 @@ export default function DatenschutzPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">4. Externe Ortssuche</h2>
+          <h2 className="text-lg font-semibold">4. Externe Ortssuche und Karten</h2>
           <p className="text-sm text-muted-foreground">
             Damit Orte gefunden werden, fragt dein Browser diese Dienste direkt
             ab. Dabei wird technisch bedingt auch deine IP-Adresse uebertragen.
@@ -78,6 +78,12 @@ export default function DatenschutzPage() {
               eine Adresse zu bilden.
             </li>
           </ul>
+          <p className="text-sm text-muted-foreground">
+            Tippst du in einem Eintrag auf „Route“, oeffnet sich{" "}
+            <strong>Apple Karten</strong> oder <strong>Google Maps</strong> mit
+            dem Ort des Eintrags. Erst dann erhaelt der jeweilige Anbieter diesen
+            Ort. Deinen Standort uebermittelt Kommit dabei nicht.
+          </p>
         </section>
 
         <section className="space-y-2">
