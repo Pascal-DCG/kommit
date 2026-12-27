@@ -24,10 +24,10 @@
 - Auf dem Geraet heisst der Eintrag „Kommit-Konto“, ohne Namen und Telefonnummer.
 - Die Bezeichnung in den Einstellungen ist nur der Geraetetyp, z.B. „iPhone“.
 - Die Datenschutzerklaerung wird ergaenzt.
+- Mit dem Konto loescht die Datenbank auch die Passkeys (`ON DELETE CASCADE` auf `auth.webauthn_credentials`, am 27.12.2026 im Projekt geprueft).
 
 **Offen (erst live pruefbar)**
 - Hoechstzahl an Passkeys je Konto.
-- Ob das Loeschen des Kontos auch die Passkeys bei Supabase entfernt.
 - Verhalten auf aelteren iPhones und in der installierten App.
 
 **Nicht enthalten:** Registrierung ohne Telegram, Passkey als zweiter Faktor, automatische Vorschlaege im Nummernfeld, Passkeys auf Vercel-Vorschauseiten.
