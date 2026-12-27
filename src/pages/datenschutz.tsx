@@ -28,6 +28,13 @@ export default function DatenschutzPage() {
               (Hash), nicht im Klartext.
             </li>
             <li>
+              <strong>Passkeys</strong> (freiwillig) — wenn du einen Passkey
+              einrichtest, speichern wir einen oeffentlichen Schluessel, eine
+              Bezeichnung (z.B. „iPhone“) sowie Zeitpunkt der Einrichtung und
+              letzten Nutzung. Fingerabdruck, Gesicht und Geraete-PIN bleiben auf
+              deinem Geraet.
+            </li>
+            <li>
               <strong>Vor- und Nachname</strong> — sichtbar fuer andere Nutzer
               in deinen Eintraegen.
             </li>
@@ -106,6 +113,10 @@ export default function DatenschutzPage() {
             <li>Archivierte Eintraege werden nach 90 Tagen geloescht.</li>
             <li>
               Profildaten bleiben bis zur Kontolöschung gespeichert.
+            </li>
+            <li>
+              Passkeys bleiben gespeichert, bis du sie in den Einstellungen oder
+              dein Konto loeschst.
             </li>
             <li>
               Die Pruefwerte zum Schutz der Anmeldung und nicht abgeschlossene
