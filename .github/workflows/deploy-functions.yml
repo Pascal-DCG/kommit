@@ -23,11 +23,10 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Fest, damit CLI-Updates das Deployment nicht unbemerkt brechen
+          version: 3.8.0
 
+      # --yes: Die CLI verlangt eine Bestaetigung, in CI kann niemand antworten
       - name: Deploy Edge Functions
         run: |
-          supabase functions deploy send-otp   --project-ref "$PROJECT_REF"
-          supabase functions deploy verify-otp --project-ref "$PROJECT_REF"
-          supabase functions deploy send-push  --project-ref "$PROJECT_REF"
-          supabase functions deploy delete-account --project-ref "$PROJECT_REF"
+          supabase functions deploy send-otp verify-otp send-push delete-account --remote="$PROJECT_REF" --yes
