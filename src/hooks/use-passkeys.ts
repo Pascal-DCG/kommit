@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PasskeyListItem } from "@supabase/supabase-js";
 import { registerPasskey } from "@/lib/passkey";
+import { finishPasskeyHint } from "@/lib/passkey-hint";
 import { supabase } from "@/lib/supabase";
 
 /** Passkeys des angemeldeten Kontos */
@@ -22,6 +23,7 @@ export function usePasskeys() {
 
   const add = useCallback(async () => {
     await registerPasskey();
+    finishPasskeyHint();
     await load();
   }, [load]);
 

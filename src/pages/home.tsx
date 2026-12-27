@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PasskeyHint } from "@/components/auth/passkey-hint";
 import { AppShell } from "@/components/layout/app-shell";
 import { ListingList } from "@/components/listing/listing-list";
 import { RealtimeBanner } from "@/components/listing/realtime-banner";
@@ -28,6 +29,8 @@ export default function HomePage() {
   return (
     <AppShell showFab>
       <div className="space-y-4">
+        <PasskeyHint />
+
         <div className="flex gap-2 rounded-2xl bg-muted p-1">
           {FILTERS.map((f) => (
             <button

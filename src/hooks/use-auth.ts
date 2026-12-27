@@ -10,6 +10,7 @@ import {
 } from "@/lib/demo";
 import { forgetDepartures } from "@/lib/departure-times";
 import { passkeyErrorMessage } from "@/lib/passkey";
+import { finishPasskeyHint, requestPasskeyHint } from "@/lib/passkey-hint";
 import { forgetTrips } from "@/lib/recent-trips";
 import { loadProfiles } from "@/lib/profiles";
 import type { Profile } from "@/types";
@@ -150,6 +151,8 @@ export function useAuth() {
       }
 
       if (data.session) {
+        // Vor setSession: Danach zeigt die App sofort die Startseite
+        requestPasskeyHint();
         await supabase.auth.setSession({
           access_token: data.session.access_token,
           refresh_token: data.session.refresh_token,
@@ -168,6 +171,7 @@ export function useAuth() {
     try {
       const { error } = await supabase.auth.signInWithPasskey();
       if (error) throw error;
+      finishPasskeyHint();
     } catch (error) {
       throw new Error(passkeyErrorMessage(error, "login"));
     }
