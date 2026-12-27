@@ -83,7 +83,7 @@ export function CoordinateSearch({
             ? "Die Ortssuche antwortet gerade nicht."
             : "Kein Ort gefunden. Versuche es mit Strasse und Ort.")}
         {suggestions.length > 0 &&
-          "Es werden nur die Koordinaten uebernommen, dein Text bleibt."}
+          "Dein Text bleibt, die gefundene Adresse steht darunter."}
       </p>
       {nothingFound && searched && failed && (
         <Button

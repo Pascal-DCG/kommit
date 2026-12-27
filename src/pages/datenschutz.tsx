@@ -31,7 +31,7 @@ export default function DatenschutzPage() {
             </li>
             <li>
               <strong>Favoriten-Orte</strong> — Orte, die du selbst speicherst
-              (Name, Ortsname und Koordinaten). In der App nur fuer dich
+              (Name, Ortsname, Koordinaten und gefundene Adresse). In der App nur fuer dich
               sichtbar und jederzeit in den Einstellungen loeschbar.
             </li>
             <li>
@@ -75,7 +75,8 @@ export default function DatenschutzPage() {
             <li>
               <strong>Nominatim (OpenStreetMap Foundation)</strong> — erhaelt
               deine GPS-Position, wenn du den Standort-Button antippst, um daraus
-              eine Adresse zu bilden. Antwortet Photon nicht, erhaelt Nominatim
+              eine Adresse zu bilden. Tippst du bei einem gespeicherten Ort auf
+              „Adresse anzeigen“, erhaelt der Dienst dessen Koordinaten. Antwortet Photon nicht, erhaelt Nominatim
               ausserdem den eingegebenen Ort, wenn du „Mit OpenStreetMap suchen“
               antippst oder einen Eintrag bzw. Favoriten speicherst.
             </li>

@@ -150,6 +150,7 @@ export interface Database {
           city: string;
           lat: number | null;
           lng: number | null;
+          address: string | null;
           created_at: string;
         };
         Insert: {
@@ -159,12 +160,14 @@ export interface Database {
           city: string;
           lat: number | null;
           lng: number | null;
+          address: string | null;
         };
         Update: {
           name?: string | null;
           city?: string;
           lat?: number | null;
           lng?: number | null;
+          address?: string | null;
         };
       };
       push_subscriptions: {

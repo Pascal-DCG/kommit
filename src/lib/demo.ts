@@ -139,6 +139,7 @@ export const DEMO_FAVORITES: FavoritePlace[] = [
     user_id: DEMO_USER_ID,
     name: "Lilienhof",
     ...LILIENHOF,
+    address: LILIENHOF.label,
     created_at: daysAgo(10),
   },
 ];

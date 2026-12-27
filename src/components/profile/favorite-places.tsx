@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { CoordinateSearch } from "@/components/profile/coordinate-search";
 import { useFavoritePlaces } from "@/hooks/use-favorite-places";
+import { useGeocoding } from "@/hooks/use-geocoding";
 import type { FavoritePlace } from "@/types";
 
 interface CoordinatesToggleProps {
@@ -34,9 +35,45 @@ function CoordinatesToggle({ known, open, onToggle }: CoordinatesToggleProps) {
   );
 }
 
+interface FoundAddressProps {
+  favorite: FavoritePlace;
+  onLoad: () => Promise<void>;
+}
+
+/** Zeigt, zu welchem Ort die gespeicherten Koordinaten gehoeren */
+function FoundAddress({ favorite, onLoad }: FoundAddressProps) {
+  const [loading, setLoading] = useState(false);
+
+  if (favorite.address) {
+    // Gleicher Text wie der Ort selbst: nicht doppelt anzeigen
+    if (favorite.address === favorite.label) return null;
+    return (
+      <p className="break-words pb-2 pl-8 pr-4 text-xs text-muted-foreground">
+        {favorite.address}
+      </p>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={loading}
+      className="flex min-h-10 items-center pl-8 pr-4 text-xs font-medium underline underline-offset-4 disabled:opacity-50"
+      onClick={async () => {
+        setLoading(true);
+        await onLoad();
+        setLoading(false);
+      }}
+    >
+      {loading ? "Adresse wird gesucht..." : "Adresse anzeigen"}
+    </button>
+  );
+}
+
 export function FavoritePlaces({ userId }: { userId: string }) {
   const { favorites, updateFavorite, removeFavorite } =
     useFavoritePlaces(userId);
+  const { reverseGeocode } = useGeocoding();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchingId, setSearchingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -52,6 +89,14 @@ export function FavoritePlaces({ userId }: { userId: string }) {
       setError("Das hat nicht geklappt. Bitte versuche es nochmal.");
     }
   };
+
+  // Vor 00010 gespeicherte Orte kennen nur Koordinaten, keine Adresse
+  const loadAddress = (id: string, lat: number, lng: number) =>
+    run(async () => {
+      const { label } = await reverseGeocode(lat, lng);
+      if (!label) throw new Error("Keine Adresse gefunden");
+      await updateFavorite(id, { address: `nahe ${label}` });
+    });
 
   const startEditing = (f: FavoritePlace) => {
     setSearchingId(null);
@@ -144,11 +189,19 @@ export function FavoritePlaces({ userId }: { userId: string }) {
                   setSearchingId(searchingId === f.id ? null : f.id)
                 }
               />
+              {f.lat !== null && f.lng !== null && searchingId !== f.id && (
+                <FoundAddress
+                  favorite={f}
+                  onLoad={() => loadAddress(f.id, f.lat!, f.lng!)}
+                />
+              )}
               {searchingId === f.id && (
                 <CoordinateSearch
                   initialQuery={f.label}
-                  onSelect={({ city, lat, lng }) =>
-                    run(() => updateFavorite(f.id, { city, lat, lng }))
+                  onSelect={({ label, city, lat, lng }) =>
+                    run(() =>
+                      updateFavorite(f.id, { city, lat, lng, address: label }),
+                    )
                   }
                 />
               )}

@@ -42,6 +42,7 @@ export function useFavoritePlaces(userId: string | undefined) {
       if (demo) {
         const mock: FavoritePlace = {
           ...row,
+          address: place.address ?? null,
           id: crypto.randomUUID(),
           name: null,
           created_at: new Date().toISOString(),
