@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
-import { ListingForm, type ListingFormData } from "@/components/listing/listing-form";
+import { GuidedForm } from "@/components/listing/guided-form";
+import type { ListingFormData } from "@/components/listing/listing-form";
 import {
   DuplicateDialog,
   type DuplicateChoice,
@@ -12,6 +13,7 @@ import { useListings } from "@/hooks/use-listings";
 import { useMatches, type MatchResult } from "@/hooks/use-matches";
 import { supabase } from "@/lib/supabase";
 import { ROUTES } from "@/lib/constants";
+import { rememberTrip } from "@/lib/recent-trips";
 import type { Listing } from "@/types";
 
 export default function CreatePage() {
@@ -64,6 +66,8 @@ export default function CreatePage() {
       user.id,
     );
 
+    rememberTrip(user.id, data);
+
     const matches = await findMatches(created.id);
 
     if (matches.length > 0) {
@@ -79,10 +83,7 @@ export default function CreatePage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-lg space-y-4">
-        <h1 className="text-2xl font-bold">Neuer Eintrag</h1>
-        <ListingForm onSubmit={handleSubmit} />
-      </div>
+      <GuidedForm onSubmit={handleSubmit} />
 
       <DuplicateDialog existing={duplicate} onChoice={handleChoice} />
 

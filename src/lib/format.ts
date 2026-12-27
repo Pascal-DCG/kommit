@@ -4,6 +4,13 @@ const DATE_FORMAT = new Intl.DateTimeFormat("de-DE", {
   month: "short",
 });
 
+const LONG_DATE_FORMAT = new Intl.DateTimeFormat("de-DE", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
 const TIME_FORMAT = new Intl.DateTimeFormat("de-DE", {
   hour: "2-digit",
   minute: "2-digit",
@@ -19,6 +26,10 @@ const DATETIME_FORMAT = new Intl.DateTimeFormat("de-DE", {
 
 export function formatDate(date: string | Date): string {
   return DATE_FORMAT.format(new Date(date));
+}
+
+export function formatLongDate(date: string | Date): string {
+  return LONG_DATE_FORMAT.format(new Date(date));
 }
 
 export function formatTime(date: string | Date): string {

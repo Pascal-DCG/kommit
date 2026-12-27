@@ -9,6 +9,12 @@ const MAX_SUGGESTED = 3;
 const DEMO_SLOTS: TimeSlot[] = ["0|09:30", "3|19:00"];
 const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
+export const RELATIVE_TIMES = [
+  { minutes: 15, label: "in 15 Min" },
+  { minutes: 30, label: "in 30 Min" },
+  { minutes: 60, label: "in 1 Std" },
+];
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Lokale Zeit im Format von <input type="datetime-local"> */
@@ -62,10 +68,14 @@ export function usualSlots(): TimeSlot[] {
     .map(([slot]) => slot);
 }
 
+export function toSlot(value: string): TimeSlot {
+  const d = new Date(value);
+  return `${d.getDay()}|${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function rememberDeparture(value: string) {
   if (isDemoMode()) return;
-  const d = new Date(value);
-  const slot = `${d.getDay()}|${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const slot = toSlot(value);
   try {
     localStorage.setItem(
       STORAGE_KEY,

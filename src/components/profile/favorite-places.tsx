@@ -65,8 +65,7 @@ export function FavoritePlaces({ userId }: { userId: string }) {
       <Card className="divide-y p-0">
         {favorites.length === 0 && (
           <p className="px-4 py-3 text-sm text-muted-foreground">
-            Tippe beim Einstellen auf den Stern im Ortsfeld, um einen Ort zu
-            speichern.
+            Tippe beim Einstellen auf den Stern, um einen Ort zu speichern.
           </p>
         )}
         {favorites.map((f) =>

@@ -4,6 +4,13 @@ import { DEMO_FAVORITES, isDemoMode } from "@/lib/demo";
 import type { GeocodingResult } from "@/hooks/use-geocoding";
 import type { FavoritePlace, FavoritePlaceUpdate } from "@/types";
 
+/** Ohne Koordinaten: null, damit beim Absenden erneut gesucht wird */
+export function favoriteToPlace(f: FavoritePlace): GeocodingResult | null {
+  return f.lat !== null && f.lng !== null
+    ? { label: f.label, city: f.city, lat: f.lat, lng: f.lng }
+    : null;
+}
+
 export function useFavoritePlaces(userId: string | undefined) {
   const demo = isDemoMode();
   const [favorites, setFavorites] = useState<FavoritePlace[]>(() =>
