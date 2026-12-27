@@ -13,7 +13,7 @@ Kommit ist eine Progressive Web App, mit der eine Community Mitfahrgelegenheiten
 - **Animation:** Framer Motion
 - **Karten:** Leaflet + OpenStreetMap
 - **Backend:** Supabase (Postgres + Auth + Realtime + Edge Functions)
-- **Auth:** Telegram Gateway OTP
+- **Auth:** Telegram Gateway OTP, danach wahlweise Passkey (Supabase Auth)
 - **Geocoding:** Photon + Nominatim
 
 ## Entwicklung
@@ -21,6 +21,7 @@ Kommit ist eine Progressive Web App, mit der eine Community Mitfahrgelegenheiten
 ```bash
 pnpm install
 pnpm dev
+pnpm test
 ```
 
 Umgebungsvariablen aus `.env.example` kopieren:
