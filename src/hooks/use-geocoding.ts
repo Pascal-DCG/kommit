@@ -96,7 +96,8 @@ export function useGeocoding() {
         setSuggestions([]);
       }
     } finally {
-      setLoading(false);
+      // Eine abgebrochene Suche darf die laufende nicht als fertig melden
+      if (abortRef.current === controller) setLoading(false);
     }
   }, []);
 

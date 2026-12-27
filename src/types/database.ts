@@ -162,6 +162,9 @@ export interface Database {
         };
         Update: {
           name?: string | null;
+          city?: string;
+          lat?: number | null;
+          lng?: number | null;
         };
       };
       push_subscriptions: {

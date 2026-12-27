@@ -12,6 +12,7 @@ import { resolvePlace, type GeocodingResult } from "@/hooks/use-geocoding";
 import {
   inMinutes,
   nextOccurrence,
+  RELATIVE_TIMES,
   rememberDeparture,
   slotLabel,
   toInputValue,
@@ -19,24 +20,21 @@ import {
 } from "@/lib/departure-times";
 import type { ListingType } from "@/types";
 
-const RELATIVE_TIMES = [
-  { minutes: 15, label: "in 15 Min" },
-  { minutes: 30, label: "in 30 Min" },
-  { minutes: 60, label: "in 1 Std" },
-];
-
 export interface ListingFormData {
   type: ListingType;
   origin: GeocodingResult;
   destination: GeocodingResult;
   departureAt: string;
+  /** Spontane Zeiten ("in 15 Min") sind keine Gewohnheit */
+  spontaneous: boolean;
   seats: number;
   notes: string;
 }
 
 interface ListingFormProps {
   initialData?: Partial<ListingFormData>;
-  onSubmit: (data: ListingFormData) => Promise<void>;
+  /** false = nicht gespeichert (z.B. abgebrochen), Formular bleibt offen */
+  onSubmit: (data: ListingFormData) => Promise<void | false>;
   submitLabel?: string;
 }
 
@@ -100,16 +98,17 @@ export function ListingForm({
         origin ?? resolvePlace(originText),
         destination ?? resolvePlace(destText),
       ]);
-      await onSubmit({
+      const spontaneous = RELATIVE_TIMES.some((t) => t.label === timeChip);
+      const result = await onSubmit({
         type,
         origin: from,
         destination: to,
         departureAt,
+        spontaneous,
         seats,
         notes,
       });
-      // Spontane Zeiten ("in 15 Min") sind keine Gewohnheit
-      const spontaneous = RELATIVE_TIMES.some((t) => t.label === timeChip);
+      if (result === false) return;
       if (!spontaneous && departureAt !== initialData?.departureAt) {
         rememberDeparture(departureAt);
       }

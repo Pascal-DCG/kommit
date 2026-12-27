@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { ChipRow } from "@/components/common/chip-row";
 import { AutocompleteInput } from "@/components/location/autocomplete-input";
+import { favoriteToPlace } from "@/hooks/use-favorite-places";
 import { resolvePlace, type GeocodingResult } from "@/hooks/use-geocoding";
 import type { FavoritePlace } from "@/types";
 
@@ -59,15 +60,6 @@ export function PlaceField({
     }
   };
 
-  const selectFavorite = (f: FavoritePlace) => {
-    // Ohne Koordinaten: null, damit beim Absenden erneut gesucht wird
-    const known = f.lat !== null && f.lng !== null;
-    onChange(
-      f.label,
-      known ? { label: f.label, city: f.city, lat: f.lat, lng: f.lng } : null,
-    );
-  };
-
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
@@ -112,7 +104,7 @@ export function PlaceField({
             key: f.id,
             label: f.name ?? f.label,
             selected: f.id === saved?.id,
-            onSelect: () => selectFavorite(f),
+            onSelect: () => onChange(f.label, favoriteToPlace(f)),
           }))}
         />
       )}

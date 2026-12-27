@@ -4,12 +4,15 @@ import {
   Calendar,
   Car,
   Clock,
+  Flag,
+  MapPin,
   MessageCircle,
   Pencil,
   Phone,
   Trash2,
   Users,
 } from "lucide-react";
+import { RouteLink } from "@/components/listing/route-link";
 import { useNavigate } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -105,6 +108,21 @@ export function ListingDetail({
           </Button>
         </div>
       )}
+
+      <Card className="divide-y overflow-hidden p-0">
+        <RouteLink
+          icon={MapPin}
+          label={listing.origin_label}
+          lat={listing.origin_lat}
+          lng={listing.origin_lng}
+        />
+        <RouteLink
+          icon={Flag}
+          label={listing.destination_label}
+          lat={listing.destination_lat}
+          lng={listing.destination_lng}
+        />
+      </Card>
 
       <Card className="divide-y p-0">
         <div className="flex items-center gap-3 px-4 py-3">

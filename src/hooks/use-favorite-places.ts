@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { DEMO_FAVORITES, isDemoMode } from "@/lib/demo";
 import type { GeocodingResult } from "@/hooks/use-geocoding";
-import type { FavoritePlace } from "@/types";
+import type { FavoritePlace, FavoritePlaceUpdate } from "@/types";
+
+/** Ohne Koordinaten: null, damit beim Absenden erneut gesucht wird */
+export function favoriteToPlace(f: FavoritePlace): GeocodingResult | null {
+  return f.lat !== null && f.lng !== null
+    ? { label: f.label, city: f.city, lat: f.lat, lng: f.lng }
+    : null;
+}
 
 export function useFavoritePlaces(userId: string | undefined) {
   const demo = isDemoMode();
@@ -55,21 +62,20 @@ export function useFavoritePlaces(userId: string | undefined) {
     [demo, userId],
   );
 
-  const renameFavorite = useCallback(
-    async (id: string, name: string) => {
-      const value = name.trim() || null;
+  const updateFavorite = useCallback(
+    async (id: string, updates: FavoritePlaceUpdate) => {
       if (demo) {
         const found = DEMO_FAVORITES.find((f) => f.id === id);
-        if (found) found.name = value;
+        if (found) Object.assign(found, updates);
       } else {
         const { error } = await supabase
           .from("favorite_places")
-          .update({ name: value })
+          .update(updates)
           .eq("id", id);
         if (error) throw error;
       }
       setFavorites((prev) =>
-        prev.map((f) => (f.id === id ? { ...f, name: value } : f)),
+        prev.map((f) => (f.id === id ? { ...f, ...updates } : f)),
       );
     },
     [demo],
@@ -92,5 +98,5 @@ export function useFavoritePlaces(userId: string | undefined) {
     [demo],
   );
 
-  return { favorites, addFavorite, renameFavorite, removeFavorite };
+  return { favorites, addFavorite, updateFavorite, removeFavorite };
 }

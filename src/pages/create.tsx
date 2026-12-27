@@ -1,24 +1,52 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
-import { ListingForm, type ListingFormData } from "@/components/listing/listing-form";
+import { GuidedForm } from "@/components/listing/guided-form";
+import type { ListingFormData } from "@/components/listing/listing-form";
+import {
+  DuplicateDialog,
+  type DuplicateChoice,
+} from "@/components/listing/duplicate-dialog";
 import { MatchSheet } from "@/components/listing/match-sheet";
 import { useAuthContext } from "@/hooks/use-auth-context";
 import { useListings } from "@/hooks/use-listings";
 import { useMatches, type MatchResult } from "@/hooks/use-matches";
 import { supabase } from "@/lib/supabase";
 import { ROUTES } from "@/lib/constants";
+import { rememberTrip } from "@/lib/recent-trips";
+import type { Listing } from "@/types";
 
 export default function CreatePage() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
-  const { createListing } = useListings();
+  const { createListing, findDuplicate } = useListings();
   const { findMatches } = useMatches();
   const [matchResults, setMatchResults] = useState<MatchResult[]>([]);
   const [showMatches, setShowMatches] = useState(false);
 
+  const [duplicate, setDuplicate] = useState<Listing | null>(null);
+  const resolveChoice = useRef<(choice: DuplicateChoice) => void>(null);
+
+  const askAboutDuplicate = (existing: Listing) =>
+    new Promise<DuplicateChoice>((resolve) => {
+      resolveChoice.current = resolve;
+      setDuplicate(existing);
+    });
+
+  const handleChoice = (choice: DuplicateChoice) => {
+    setDuplicate(null);
+    resolveChoice.current?.(choice);
+  };
+
   const handleSubmit = async (data: ListingFormData) => {
     if (!user) return;
+
+    const existing = await findDuplicate(user.id, data.type, data.departureAt);
+    if (existing) {
+      const choice = await askAboutDuplicate(existing);
+      if (choice === "view") navigate(`/listing/${existing.id}`);
+      if (choice !== "create") return false;
+    }
 
     const created = await createListing(
       {
@@ -38,6 +66,8 @@ export default function CreatePage() {
       user.id,
     );
 
+    rememberTrip(user.id, data);
+
     const matches = await findMatches(created.id);
 
     if (matches.length > 0) {
@@ -53,10 +83,9 @@ export default function CreatePage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-lg space-y-4">
-        <h1 className="text-2xl font-bold">Neuer Eintrag</h1>
-        <ListingForm onSubmit={handleSubmit} />
-      </div>
+      <GuidedForm onSubmit={handleSubmit} />
+
+      <DuplicateDialog existing={duplicate} onChoice={handleChoice} />
 
       <MatchSheet
         matches={matchResults}
