@@ -3,6 +3,9 @@ import { supabase } from "@/lib/supabase";
 import { DEMO_LISTINGS, isDemoMode } from "@/lib/demo";
 import type { Listing, ListingInsert, ListingUpdate, ListingType } from "@/types";
 
+/** Eigene Eintraege gleicher Art innerhalb dieser Spanne gelten als doppelt */
+const DUPLICATE_WINDOW_MS = 60 * 60_000;
+
 interface UseListingsOptions {
   typeFilter?: ListingType | "alle";
 }
@@ -114,6 +117,41 @@ export function useListings(options: UseListingsOptions = {}) {
     pendingRef.current = [];
     setNewCount(0);
   }, []);
+
+  const findDuplicate = useCallback(
+    async (
+      userId: string,
+      type: ListingType,
+      departureAt: string,
+    ): Promise<Listing | null> => {
+      const time = new Date(departureAt).getTime();
+
+      if (demo) {
+        return (
+          DEMO_LISTINGS.find(
+            (l) =>
+              l.user_id === userId &&
+              l.type === type &&
+              Math.abs(new Date(l.departure_at).getTime() - time) <=
+                DUPLICATE_WINDOW_MS,
+          ) ?? null
+        );
+      }
+
+      // Fehler bewusst ignorieren: Die Pruefung soll das Einstellen nie blockieren
+      const { data } = await supabase
+        .from("listings")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("type", type)
+        .gte("departure_at", new Date(time - DUPLICATE_WINDOW_MS).toISOString())
+        .lte("departure_at", new Date(time + DUPLICATE_WINDOW_MS).toISOString())
+        .order("departure_at", { ascending: true })
+        .limit(1);
+      return data?.[0] ?? null;
+    },
+    [demo],
+  );
 
   const createListing = useCallback(
     async (listing: Omit<ListingInsert, "user_id">, userId: string) => {
@@ -249,6 +287,7 @@ export function useListings(options: UseListingsOptions = {}) {
     newCount,
     showPending,
     refetch: fetchListings,
+    findDuplicate,
     createListing,
     updateListing,
     deleteListing,

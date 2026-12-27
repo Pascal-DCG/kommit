@@ -36,7 +36,8 @@ export interface ListingFormData {
 
 interface ListingFormProps {
   initialData?: Partial<ListingFormData>;
-  onSubmit: (data: ListingFormData) => Promise<void>;
+  /** false = nicht gespeichert (z.B. abgebrochen), Formular bleibt offen */
+  onSubmit: (data: ListingFormData) => Promise<void | false>;
   submitLabel?: string;
 }
 
@@ -100,7 +101,7 @@ export function ListingForm({
         origin ?? resolvePlace(originText),
         destination ?? resolvePlace(destText),
       ]);
-      await onSubmit({
+      const result = await onSubmit({
         type,
         origin: from,
         destination: to,
@@ -108,6 +109,7 @@ export function ListingForm({
         seats,
         notes,
       });
+      if (result === false) return;
       // Spontane Zeiten ("in 15 Min") sind keine Gewohnheit
       const spontaneous = RELATIVE_TIMES.some((t) => t.label === timeChip);
       if (!spontaneous && departureAt !== initialData?.departureAt) {
