@@ -103,9 +103,11 @@ export function ProfileView({ profile, onUpdate, onSignOut }: ProfileViewProps) 
           </div>
         )}
 
-        <p className="text-sm text-muted-foreground">
-          {formatPhone(profile.phone)}
-        </p>
+        {profile.phone && (
+          <p className="text-sm text-muted-foreground">
+            {formatPhone(profile.phone)}
+          </p>
+        )}
       </div>
 
       <Card className="p-4">

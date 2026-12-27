@@ -198,6 +198,10 @@ export interface Database {
       };
     };
     Functions: {
+      get_phones: {
+        Args: { p_ids: string[] };
+        Returns: { id: string; phone: string }[];
+      };
       find_matches: {
         Args: { p_listing_id: string };
         Returns: {

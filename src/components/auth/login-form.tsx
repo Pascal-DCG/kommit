@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,8 @@ interface LoginFormProps {
   onVerifyOtp: (phone: string, code: string, requestId: string) => Promise<void>;
 }
 
+const RESEND_SECONDS = 60;
+
 type Step = "phone" | "otp";
 
 export function LoginForm({ onSendOtp, onVerifyOtp }: LoginFormProps) {
@@ -19,10 +21,19 @@ export function LoginForm({ onSendOtp, onVerifyOtp }: LoginFormProps) {
   const [requestId, setRequestId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // Nach dem Senden kurz sperren, damit nicht versehentlich mehrere Codes kommen
+  const [sentTo, setSentTo] = useState("");
+  const [waitSeconds, setWaitSeconds] = useState(0);
   const otpRef = useRef<HTMLInputElement>(null);
 
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (waitSeconds <= 0) return;
+    const timer = setTimeout(() => setWaitSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [waitSeconds]);
+
+  const handleSendOtp = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setError("");
     setLoading(true);
 
@@ -33,8 +44,16 @@ export function LoginForm({ onSendOtp, onVerifyOtp }: LoginFormProps) {
         setLoading(false);
         return;
       }
+      // Gleiche Nummer, Code ist schon unterwegs: nur wieder zur Eingabe
+      if (cleanPhone === sentTo && waitSeconds > 0) {
+        setStep("otp");
+        return;
+      }
       const result = await onSendOtp(cleanPhone);
       setRequestId(result.request_id);
+      setSentTo(cleanPhone);
+      setWaitSeconds(RESEND_SECONDS);
+      setCode("");
       setStep("otp");
       setTimeout(() => otpRef.current?.focus(), 100);
     } catch (err) {
@@ -134,6 +153,17 @@ export function LoginForm({ onSendOtp, onVerifyOtp }: LoginFormProps) {
             disabled={loading || code.length !== 6}
           >
             {loading ? "Wird geprueft..." : "Bestaetigen"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={loading || waitSeconds > 0}
+            onClick={() => handleSendOtp()}
+          >
+            {waitSeconds > 0
+              ? `Code erneut senden (${waitSeconds} s)`
+              : "Code erneut senden"}
           </Button>
           <Button
             type="button"

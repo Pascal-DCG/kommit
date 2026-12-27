@@ -37,6 +37,7 @@ export function ListingDetail({
   onDelete,
 }: ListingDetailProps) {
   const navigate = useNavigate();
+  const phone = profile?.show_phone ? profile.phone : null;
   const canEdit = isOwner || isAdmin;
 
   return (
@@ -84,13 +85,13 @@ export function ListingDetail({
         </Card>
       )}
 
-      {profile?.show_phone && !isOwner && (
+      {phone && !isOwner && (
         <div className="flex gap-3">
           <Button
             className="flex-1"
             onClick={() =>
               window.open(
-                `https://t.me/+${profile.phone.replace(/\+/g, "")}`,
+                `https://t.me/+${phone.replace(/\+/g, "")}`,
                 "_blank",
               )
             }
@@ -101,7 +102,7 @@ export function ListingDetail({
           <Button
             variant="outline"
             className="flex-1"
-            onClick={() => window.open(`tel:${profile.phone}`, "_self")}
+            onClick={() => window.open(`tel:${phone}`, "_self")}
           >
             <Phone className="mr-2 h-4 w-4" />
             Anrufen
