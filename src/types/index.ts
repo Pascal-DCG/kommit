@@ -1,6 +1,10 @@
 import type { Database } from "./database";
 
-export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+export type Profile = Omit<ProfileRow, "phone" | "telegram_chat_id"> & {
+  /** null = nicht freigegeben; die Datenbank gibt die Nummer dann nicht heraus */
+  phone: string | null;
+};
 export type Listing = Database["public"]["Tables"]["listings"]["Row"];
 export type ListingInsert = Database["public"]["Tables"]["listings"]["Insert"];
 export type ListingUpdate = Database["public"]["Tables"]["listings"]["Update"];

@@ -18,7 +18,15 @@ export default function DatenschutzPage() {
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             <li>
               <strong>Telefonnummer</strong> — fuer die Authentifizierung via
-              Telegram OTP und optional sichtbar in deinen Eintraegen.
+              Telegram OTP. Eingeloggte Nutzer koennen sie sehen, solange
+              „Telefonnummer in Eintraegen anzeigen“ in deinen Einstellungen an
+              ist. Schaltest du das aus, siehst in der App nur noch du sie.
+            </li>
+            <li>
+              <strong>Schutz vor Missbrauch der Anmeldung</strong> — wenn du
+              einen Code anforderst, zaehlen wir die Anfragen je Telefonnummer
+              und je IP-Adresse. Beides speichern wir dafuer nur als Pruefwert
+              (Hash), nicht im Klartext.
             </li>
             <li>
               <strong>Vor- und Nachname</strong> — sichtbar fuer andere Nutzer
@@ -31,7 +39,7 @@ export default function DatenschutzPage() {
             </li>
             <li>
               <strong>Favoriten-Orte</strong> — Orte, die du selbst speicherst
-              (Name, Ortsname und Koordinaten). In der App nur fuer dich
+              (Name, Ortsname, Koordinaten und gefundene Adresse). In der App nur fuer dich
               sichtbar und jederzeit in den Einstellungen loeschbar.
             </li>
             <li>
@@ -75,7 +83,8 @@ export default function DatenschutzPage() {
             <li>
               <strong>Nominatim (OpenStreetMap Foundation)</strong> — erhaelt
               deine GPS-Position, wenn du den Standort-Button antippst, um daraus
-              eine Adresse zu bilden. Antwortet Photon nicht, erhaelt Nominatim
+              eine Adresse zu bilden. Tippst du bei einem gespeicherten Ort auf
+              „Adresse anzeigen“, erhaelt der Dienst dessen Koordinaten. Antwortet Photon nicht, erhaelt Nominatim
               ausserdem den eingegebenen Ort, wenn du „Mit OpenStreetMap suchen“
               antippst oder einen Eintrag bzw. Favoriten speicherst.
             </li>
@@ -98,6 +107,10 @@ export default function DatenschutzPage() {
             <li>Archivierte Eintraege werden nach 90 Tagen geloescht.</li>
             <li>
               Profildaten bleiben bis zur Kontolöschung gespeichert.
+            </li>
+            <li>
+              Die Pruefwerte zum Schutz der Anmeldung und nicht abgeschlossene
+              Anmeldungen loeschen wir spaetestens nach 24 Stunden.
             </li>
           </ul>
         </section>

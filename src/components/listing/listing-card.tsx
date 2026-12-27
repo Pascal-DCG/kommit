@@ -14,6 +14,7 @@ interface ListingCardProps {
 
 export function ListingCard({ listing, profile }: ListingCardProps) {
   const navigate = useNavigate();
+  const phone = profile?.show_phone ? profile.phone : null;
 
   return (
     <motion.div whileTap={{ scale: 0.97 }} transition={{ duration: 0.1 }}>
@@ -61,13 +62,13 @@ export function ListingCard({ listing, profile }: ListingCardProps) {
             </div>
           </div>
 
-          {profile?.show_phone && (
+          {phone && (
             <div className="flex shrink-0 gap-1">
               <button
                 className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-accent"
                 onClick={(e) => {
                   e.stopPropagation();
-                  window.open(`https://t.me/+${profile.phone.replace(/\+/g, "")}`, "_blank");
+                  window.open(`https://t.me/+${phone.replace(/\+/g, "")}`, "_blank");
                 }}
                 title="Telegram"
               >
@@ -77,7 +78,7 @@ export function ListingCard({ listing, profile }: ListingCardProps) {
                 className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-accent"
                 onClick={(e) => {
                   e.stopPropagation();
-                  window.open(`tel:${profile.phone}`, "_self");
+                  window.open(`tel:${phone}`, "_self");
                 }}
                 title="Anrufen"
               >

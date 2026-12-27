@@ -6,6 +6,8 @@ export interface GeocodingResult {
   /** null = Freitext, zu dem keine Koordinaten gefunden wurden */
   lat: number | null;
   lng: number | null;
+  /** Gefundener Ort zu den Koordinaten; label kann eigener Text sein */
+  address?: string;
 }
 
 const PHOTON_URL = "https://photon.komoot.io/api/";
@@ -53,8 +55,10 @@ async function fetchPlaces(
       p.city || p.town || p.village,
     ].filter(Boolean);
 
+    const label = [...new Set(parts)].join(", ");
     return {
-      label: [...new Set(parts)].join(", "),
+      label,
+      address: label,
       city: p.city || p.town || p.village || p.state || "",
       lat: feature.geometry.coordinates[1],
       lng: feature.geometry.coordinates[0],
@@ -98,8 +102,10 @@ async function fetchPlacesFallback(
     const city = a.city || a.town || a.village || "";
     const street = [a.road, a.house_number].filter(Boolean).join(" ");
     const parts = [p.name, street, city].filter(Boolean);
+    const label = [...new Set(parts)].join(", ") || p.display_name || query;
     return {
-      label: [...new Set(parts)].join(", ") || p.display_name || query,
+      label,
+      address: label,
       city: city || a.state || "",
       lat: Number(p.lat),
       lng: Number(p.lon),
@@ -192,8 +198,10 @@ export function useGeocoding() {
         city,
       ].filter(Boolean);
 
+      const label = parts.join(", ") || data.display_name || "";
       return {
-        label: parts.join(", ") || data.display_name || "",
+        label,
+        address: label,
         city,
         lat,
         lng,

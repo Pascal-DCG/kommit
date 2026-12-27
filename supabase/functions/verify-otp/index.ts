@@ -83,16 +83,15 @@ Deno.serve(async (req) => {
     // SICHERHEIT: request_id nur aus otp_requests, nie aus dem Request-Body.
     // Telegram prueft nur request_id + code; erst diese Zeile bindet den Code
     // an die Nummer. Sonst meldet ein eigener Code ein fremdes Konto an.
-    const { data: otp, error: otpErr } = await supabase
-      .from("otp_requests")
-      .select("request_id")
-      .eq("phone", phone)
-      .maybeSingle();
+    // take_otp_attempt zaehlt den Versuch mit und liefert nach 5 nichts mehr.
+    const { data: requestId, error: otpErr } = await supabase.rpc(
+      "take_otp_attempt",
+      { p_phone: phone },
+    );
     if (otpErr) throw otpErr;
-    const requestId: string | undefined = otp?.request_id;
     if (!requestId) {
       return json(
-        { error: "Kein Code angefordert. Bitte fordere einen neuen Code an." },
+        { error: "Dieser Code gilt nicht mehr. Bitte fordere einen neuen an." },
         400,
       );
     }

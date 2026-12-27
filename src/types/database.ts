@@ -150,6 +150,7 @@ export interface Database {
           city: string;
           lat: number | null;
           lng: number | null;
+          address: string | null;
           created_at: string;
         };
         Insert: {
@@ -159,12 +160,15 @@ export interface Database {
           city: string;
           lat: number | null;
           lng: number | null;
+          address: string | null;
         };
         Update: {
+          label?: string;
           name?: string | null;
           city?: string;
           lat?: number | null;
           lng?: number | null;
+          address?: string | null;
         };
       };
       push_subscriptions: {
@@ -194,6 +198,10 @@ export interface Database {
       };
     };
     Functions: {
+      get_phones: {
+        Args: { p_ids: string[] };
+        Returns: { id: string; phone: string }[];
+      };
       find_matches: {
         Args: { p_listing_id: string };
         Returns: {
