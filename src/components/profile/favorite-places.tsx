@@ -3,26 +3,42 @@ import { Check, MapPin, MapPinOff, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { CoordinateSearch } from "@/components/profile/coordinate-search";
 import { useFavoritePlaces } from "@/hooks/use-favorite-places";
 import type { FavoritePlace } from "@/types";
 
-function CoordinatesHint({ known }: { known: boolean }) {
+interface CoordinatesToggleProps {
+  known: boolean;
+  open: boolean;
+  onToggle: () => void;
+}
+
+function CoordinatesToggle({ known, open, onToggle }: CoordinatesToggleProps) {
   const Icon = known ? MapPin : MapPinOff;
   return (
-    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+    <button
+      type="button"
+      aria-expanded={open}
+      className="flex min-h-10 w-full items-center gap-1 px-4 text-left text-xs text-muted-foreground"
+      onClick={onToggle}
+    >
       <Icon
         aria-hidden
         className={`h-3 w-3 shrink-0 ${known ? "text-success" : ""}`}
       />
       {known ? "Mit GPS-Koordinaten" : "Ohne GPS-Koordinaten"}
-    </p>
+      <span className="ml-1 font-medium text-foreground underline underline-offset-4">
+        {open ? "Abbrechen" : known ? "Aendern" : "Suchen"}
+      </span>
+    </button>
   );
 }
 
 export function FavoritePlaces({ userId }: { userId: string }) {
-  const { favorites, renameFavorite, removeFavorite } =
+  const { favorites, updateFavorite, removeFavorite } =
     useFavoritePlaces(userId);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [searchingId, setSearchingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
 
@@ -31,12 +47,14 @@ export function FavoritePlaces({ userId }: { userId: string }) {
     try {
       await action();
       setEditingId(null);
+      setSearchingId(null);
     } catch {
       setError("Das hat nicht geklappt. Bitte versuche es nochmal.");
     }
   };
 
   const startEditing = (f: FavoritePlace) => {
+    setSearchingId(null);
     setEditingId(f.id);
     setName(f.name ?? "");
   };
@@ -58,7 +76,7 @@ export function FavoritePlaces({ userId }: { userId: string }) {
               className="flex items-center gap-2 px-4 py-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => renameFavorite(f.id, name));
+                run(() => updateFavorite(f.id, { name: name.trim() || null }));
               }}
             >
               <Input
@@ -74,32 +92,48 @@ export function FavoritePlaces({ userId }: { userId: string }) {
               </Button>
             </form>
           ) : (
-            <div key={f.id} className="flex items-center gap-1 py-2 pl-4 pr-2">
-              <div className="min-w-0 flex-1 text-sm">
-                <p className="truncate">{f.name ?? f.label}</p>
-                {f.name && (
-                  <p className="truncate text-xs text-muted-foreground">
-                    {f.label}
-                  </p>
-                )}
-                <CoordinatesHint known={f.lat !== null && f.lng !== null} />
+            <div key={f.id} className="py-2">
+              <div className="flex items-center gap-1 pl-4 pr-2">
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="truncate">{f.name ?? f.label}</p>
+                  {f.name && (
+                    <p className="truncate text-xs text-muted-foreground">
+                      {f.label}
+                    </p>
+                  )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`${f.name ?? f.label} umbenennen`}
+                  onClick={() => startEditing(f)}
+                >
+                  <Pencil />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`${f.name ?? f.label} loeschen`}
+                  onClick={() => run(() => removeFavorite(f.id))}
+                >
+                  <Trash2 />
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`${f.name ?? f.label} umbenennen`}
-                onClick={() => startEditing(f)}
-              >
-                <Pencil />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`${f.name ?? f.label} loeschen`}
-                onClick={() => run(() => removeFavorite(f.id))}
-              >
-                <Trash2 />
-              </Button>
+              <CoordinatesToggle
+                known={f.lat !== null && f.lng !== null}
+                open={searchingId === f.id}
+                onToggle={() =>
+                  setSearchingId(searchingId === f.id ? null : f.id)
+                }
+              />
+              {searchingId === f.id && (
+                <CoordinateSearch
+                  initialQuery={f.label}
+                  onSelect={({ city, lat, lng }) =>
+                    run(() => updateFavorite(f.id, { city, lat, lng }))
+                  }
+                />
+              )}
             </div>
           ),
         )}
