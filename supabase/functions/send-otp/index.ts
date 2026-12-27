@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    await supabase.from("otp_requests").upsert(
+    const { error: otpErr } = await supabase.from("otp_requests").upsert(
       {
         phone,
         request_id: tgData.result.request_id,
@@ -81,8 +81,10 @@ Deno.serve(async (req) => {
       },
       { onConflict: "phone" },
     );
+    // Ohne gespeicherte request_id kann verify-otp den Code nicht pruefen
+    if (otpErr) throw otpErr;
 
-    // request_id auch zurueckgeben (verify-otp schlaegt sie sonst selbst nach)
+    // Die App liest request_id noch; verify-otp nutzt nur die gespeicherte
     return new Response(
       JSON.stringify({ ok: true, request_id: tgData.result.request_id }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },

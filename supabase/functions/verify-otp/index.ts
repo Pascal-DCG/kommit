@@ -61,7 +61,6 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const phone = normalizePhoneDE(body.phone ?? "");
     const code: string | undefined = body.code;
-    let requestId: string | undefined = body.request_id;
 
     if (!phone || !code) {
       return json({ error: "Telefonnummer und Code sind erforderlich." }, 400);
@@ -81,15 +80,16 @@ Deno.serve(async (req) => {
       { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
-    // request_id ggf. aus otp_requests nachschlagen (Frontend uebergibt sie nicht)
-    if (!requestId) {
-      const { data: otp } = await supabase
-        .from("otp_requests")
-        .select("request_id")
-        .eq("phone", phone)
-        .maybeSingle();
-      requestId = otp?.request_id;
-    }
+    // SICHERHEIT: request_id nur aus otp_requests, nie aus dem Request-Body.
+    // Telegram prueft nur request_id + code; erst diese Zeile bindet den Code
+    // an die Nummer. Sonst meldet ein eigener Code ein fremdes Konto an.
+    const { data: otp, error: otpErr } = await supabase
+      .from("otp_requests")
+      .select("request_id")
+      .eq("phone", phone)
+      .maybeSingle();
+    if (otpErr) throw otpErr;
+    const requestId: string | undefined = otp?.request_id;
     if (!requestId) {
       return json(
         { error: "Kein Code angefordert. Bitte fordere einen neuen Code an." },
