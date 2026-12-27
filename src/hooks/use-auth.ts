@@ -9,6 +9,7 @@ import {
   isDemoMode,
 } from "@/lib/demo";
 import { forgetDepartures } from "@/lib/departure-times";
+import { passkeyErrorMessage } from "@/lib/passkey";
 import { forgetTrips } from "@/lib/recent-trips";
 import { loadProfiles } from "@/lib/profiles";
 import type { Profile } from "@/types";
@@ -161,6 +162,17 @@ export function useAuth() {
     [],
   );
 
+  // Supabase speichert die Session selbst und meldet SIGNED_IN; Profil und
+  // Weiterleitung laufen danach wie beim Telegram-Login.
+  const signInWithPasskey = useCallback(async () => {
+    try {
+      const { error } = await supabase.auth.signInWithPasskey();
+      if (error) throw error;
+    } catch (error) {
+      throw new Error(passkeyErrorMessage(error, "login"));
+    }
+  }, []);
+
   const completeProfile = useCallback(
     async (firstName: string, lastName: string) => {
       if (!state.user) return;
@@ -236,6 +248,7 @@ export function useAuth() {
     ...state,
     sendOtp,
     verifyOtp,
+    signInWithPasskey,
     completeProfile,
     updateProfile,
     signOut,

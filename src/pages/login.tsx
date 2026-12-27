@@ -5,8 +5,15 @@ import { useAuthContext } from "@/hooks/use-auth-context";
 import { ROUTES } from "@/lib/constants";
 
 export default function LoginPage() {
-  const { isAuthenticated, isNewUser, loading, sendOtp, verifyOtp, completeProfile } =
-    useAuthContext();
+  const {
+    isAuthenticated,
+    isNewUser,
+    loading,
+    sendOtp,
+    verifyOtp,
+    signInWithPasskey,
+    completeProfile,
+  } = useAuthContext();
 
   if (loading) {
     return (
@@ -30,6 +37,7 @@ export default function LoginPage() {
           onVerifyOtp={async (phone, code, requestId) => {
             await verifyOtp(phone, code, requestId);
           }}
+          onPasskeyLogin={signInWithPasskey}
         />
       )}
     </div>
