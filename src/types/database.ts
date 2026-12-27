@@ -163,6 +163,7 @@ export interface Database {
           address: string | null;
         };
         Update: {
+          label?: string;
           name?: string | null;
           city?: string;
           lat?: number | null;
