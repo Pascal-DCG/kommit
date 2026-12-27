@@ -49,6 +49,7 @@ Version 1.0 — Planungsstand
 | Feature | V1 | Notiz |
 |---|---|---|
 | Telefonnummer-Login via Telegram OTP | ✅ | |
+| Passkey-Login | ✅ | freiwillig, Telegram bleibt für Registrierung und als Ersatz |
 | BCC Login als Alternative | ❌ | für V1.1 oder später |
 | Einträge anlegen (Angebot / Anfrage) | ✅ | |
 | Liste mit Gruppierung nach Abfahrtsort | ✅ | |
@@ -121,6 +122,12 @@ Beim allerersten Login (neuer Account):
 3. Profil wird in `profiles`-Tabelle angelegt (per Trigger aus `auth.users`)
 
 Bei bestehenden Accounts: direkt zur Liste.
+
+### Passkeys
+
+Nach dem ersten Login können Nutzer einen Passkey einrichten (Hinweis auf der Startseite oder Einstellungen) und sich künftig ohne Code anmelden. Supabase Auth erzeugt und prüft die Passkeys.
+
+**Relying Party ID nicht ändern:** Im Supabase-Dashboard steht `kommit.dcg-lh.org`, in der App `PASSKEY_DOMAIN` (`src/lib/passkey.ts`). Passkeys sind fest daran gebunden; nach einer Änderung sind alle vorhandenen ungültig.
 
 ### Demo-Modus (Login umgehen)
 
@@ -542,6 +549,7 @@ In den Einstellungen kann der User „Auch via Telegram benachrichtigen" aktivie
 - Step 2 (gleicher Screen): 6-stelliges OTP-Feld mit `autocomplete="one-time-code"` (iOS-Suggest)
 - Mini-Text: „Wir schicken dir den Code via Telegram"
 - Bei neuem User: zusätzliches Profilformular (Vor- + Nachname)
+- Button „Mit Passkey anmelden" — nur auf `kommit.dcg-lh.org` und wenn der Browser Passkeys unterstützt
 - Am unteren Rand: Button „Ohne Login ausprobieren →" als Einstieg in den Demo-Modus (siehe Abschnitt 4)
 
 ### 10.2 Liste (Hauptscreen)

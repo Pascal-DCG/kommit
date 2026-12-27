@@ -28,6 +28,13 @@ export default function DatenschutzPage() {
               (Hash), nicht im Klartext.
             </li>
             <li>
+              <strong>Passkeys</strong> (freiwillig) — wenn du einen Passkey
+              einrichtest, speichern wir einen oeffentlichen Schluessel, eine
+              Bezeichnung (z.B. „iPhone“) sowie Zeitpunkt der Einrichtung und
+              letzten Nutzung. Fingerabdruck, Gesicht und Geraete-PIN bleiben auf
+              deinem Geraet.
+            </li>
+            <li>
               <strong>Vor- und Nachname</strong> — sichtbar fuer andere Nutzer
               in deinen Eintraegen.
             </li>
@@ -108,6 +115,10 @@ export default function DatenschutzPage() {
               Profildaten bleiben bis zur Kontolöschung gespeichert.
             </li>
             <li>
+              Passkeys bleiben gespeichert, bis du sie in den Einstellungen
+              loeschst.
+            </li>
+            <li>
               Die Pruefwerte zum Schutz der Anmeldung und nicht abgeschlossene
               Anmeldungen loeschen wir spaetestens nach 24 Stunden.
             </li>
@@ -128,11 +139,11 @@ export default function DatenschutzPage() {
           <p className="text-sm text-muted-foreground">
             Kommit verwendet keine Tracking-Cookies. Es werden ausschliesslich
             technisch notwendige Daten im Local Storage gespeichert
-            (Authentifizierungs-Token, Onboarding-Status, deine ueblichen
-            Abfahrtszeiten und deine letzten zwei Fahrten mit Start und Ziel als
-            Vorschlaege). Abfahrtszeiten und letzte Fahrten bleiben auf deinem
-            Geraet und werden beim Abmelden und beim Loeschen des Kontos
-            entfernt.
+            (Authentifizierungs-Token, Onboarding-Status, ob du den
+            Passkey-Hinweis schon gesehen hast, deine ueblichen Abfahrtszeiten und deine
+            letzten zwei Fahrten mit Start und Ziel als Vorschlaege).
+            Abfahrtszeiten und letzte Fahrten bleiben auf deinem Geraet und
+            werden beim Abmelden und beim Loeschen des Kontos entfernt.
           </p>
         </section>
       </div>

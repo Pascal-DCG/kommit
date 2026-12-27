@@ -9,6 +9,8 @@ import {
   isDemoMode,
 } from "@/lib/demo";
 import { forgetDepartures } from "@/lib/departure-times";
+import { passkeyErrorMessage } from "@/lib/passkey";
+import { finishPasskeyHint, requestPasskeyHint } from "@/lib/passkey-hint";
 import { forgetTrips } from "@/lib/recent-trips";
 import { loadProfiles } from "@/lib/profiles";
 import type { Profile } from "@/types";
@@ -94,12 +96,14 @@ export function useAuth() {
         // Bei frischem Login loading true halten, bis das Profil geladen ist —
         // sonst wuerde ein neuer User (isNewUser noch nicht bekannt) kurz zur
         // Liste navigiert statt zum Profil-Setup. Bei Token-Refresh kein Flackern.
+        // SIGNED_IN kommt auch, wenn die App wieder sichtbar wird. Dann bleibt die
+        // Seite stehen, sonst ginge z.B. ein offener Passkey-Dialog verloren.
         const freshLogin = event === "SIGNED_IN" || event === "INITIAL_SESSION";
         setState((s) => ({
           ...s,
           session,
           user,
-          loading: freshLogin ? true : s.loading,
+          loading: (freshLogin && s.user?.id !== user.id) || s.loading,
         }));
         setTimeout(() => {
           fetchProfile(user.id).then((profile) => {
@@ -149,6 +153,8 @@ export function useAuth() {
       }
 
       if (data.session) {
+        // Vor setSession: Danach zeigt die App sofort die Startseite
+        requestPasskeyHint();
         await supabase.auth.setSession({
           access_token: data.session.access_token,
           refresh_token: data.session.refresh_token,
@@ -160,6 +166,18 @@ export function useAuth() {
     },
     [],
   );
+
+  // Supabase speichert die Session selbst und meldet SIGNED_IN; Profil und
+  // Weiterleitung laufen danach wie beim Telegram-Login.
+  const signInWithPasskey = useCallback(async () => {
+    try {
+      const { error } = await supabase.auth.signInWithPasskey();
+      if (error) throw error;
+      finishPasskeyHint();
+    } catch (error) {
+      throw new Error(passkeyErrorMessage(error, "login"));
+    }
+  }, []);
 
   const completeProfile = useCallback(
     async (firstName: string, lastName: string) => {
@@ -236,6 +254,7 @@ export function useAuth() {
     ...state,
     sendOtp,
     verifyOtp,
+    signInWithPasskey,
     completeProfile,
     updateProfile,
     signOut,

@@ -1,25 +1,33 @@
 import { useEffect, useRef, useState } from "react";
+import { Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { enableDemoMode } from "@/lib/demo";
+import { isPasskeyAvailable } from "@/lib/passkey";
 import { normalizePhoneDE, isValidPhoneDE } from "@/lib/phone";
 
 interface LoginFormProps {
   onSendOtp: (phone: string) => Promise<{ request_id: string }>;
   onVerifyOtp: (phone: string, code: string, requestId: string) => Promise<void>;
+  onPasskeyLogin: () => Promise<void>;
 }
 
 const RESEND_SECONDS = 60;
 
 type Step = "phone" | "otp";
 
-export function LoginForm({ onSendOtp, onVerifyOtp }: LoginFormProps) {
+export function LoginForm({
+  onSendOtp,
+  onVerifyOtp,
+  onPasskeyLogin,
+}: LoginFormProps) {
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("+49 ");
   const [code, setCode] = useState("");
   const [requestId, setRequestId] = useState("");
   const [loading, setLoading] = useState(false);
+  const [passkeyPending, setPasskeyPending] = useState(false);
   const [error, setError] = useState("");
   // Nach dem Senden kurz sperren, damit nicht versehentlich mehrere Codes kommen
   const [sentTo, setSentTo] = useState("");
@@ -60,6 +68,20 @@ export function LoginForm({ onSendOtp, onVerifyOtp }: LoginFormProps) {
       setError((err as Error).message || "Code konnte nicht gesendet werden.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePasskeyLogin = async () => {
+    setError("");
+    setLoading(true);
+    setPasskeyPending(true);
+    try {
+      await onPasskeyLogin();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+      setPasskeyPending(false);
     }
   };
 
@@ -120,8 +142,27 @@ export function LoginForm({ onSendOtp, onVerifyOtp }: LoginFormProps) {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Wird gesendet..." : "Code anfordern"}
+            {loading && !passkeyPending ? "Wird gesendet..." : "Code anfordern"}
           </Button>
+          {isPasskeyAvailable() && (
+            <>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                oder
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={loading}
+                onClick={handlePasskeyLogin}
+              >
+                <Fingerprint aria-hidden />
+                {passkeyPending ? "Einen Moment..." : "Mit Passkey anmelden"}
+              </Button>
+            </>
+          )}
         </form>
       )}
 

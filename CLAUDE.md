@@ -7,6 +7,7 @@ Mitfahr-PWA fuer eine Community. React + Vite + TypeScript + Tailwind + shadcn/u
 - `pnpm dev` — Dev-Server starten
 - `pnpm build` — Production-Build (tsc + vite build)
 - `pnpm lint` — ESLint ausfuehren
+- `pnpm test` — Unit-Tests ausfuehren (Vitest)
 - `pnpm type-check` — TypeScript pruefen ohne Build
 
 ## Conventions

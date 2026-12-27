@@ -4,7 +4,9 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DeleteAccount } from "@/components/profile/delete-account";
 import { FavoritePlaces } from "@/components/profile/favorite-places";
+import { Passkeys } from "@/components/profile/passkeys";
 import { usePush } from "@/hooks/use-push";
+import { isPasskeyAvailable } from "@/lib/passkey";
 import type { Profile } from "@/types";
 
 interface SettingsViewProps {
@@ -76,6 +78,8 @@ export function SettingsView({
           </span>
         </button>
       </Card>
+
+      {isPasskeyAvailable() && <Passkeys />}
 
       <FavoritePlaces userId={userId} />
 
