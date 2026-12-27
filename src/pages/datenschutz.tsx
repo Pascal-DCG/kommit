@@ -18,7 +18,15 @@ export default function DatenschutzPage() {
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             <li>
               <strong>Telefonnummer</strong> — fuer die Authentifizierung via
-              Telegram OTP und optional sichtbar in deinen Eintraegen.
+              Telegram OTP. Eingeloggte Nutzer koennen sie sehen, solange
+              „Telefonnummer in Eintraegen anzeigen“ in deinen Einstellungen an
+              ist. Schaltest du das aus, siehst in der App nur noch du sie.
+            </li>
+            <li>
+              <strong>Schutz vor Missbrauch der Anmeldung</strong> — wenn du
+              einen Code anforderst, zaehlen wir die Anfragen je Telefonnummer
+              und je IP-Adresse. Beides speichern wir dafuer nur als Pruefwert
+              (Hash), nicht im Klartext.
             </li>
             <li>
               <strong>Vor- und Nachname</strong> — sichtbar fuer andere Nutzer
@@ -98,6 +106,10 @@ export default function DatenschutzPage() {
             <li>Archivierte Eintraege werden nach 90 Tagen geloescht.</li>
             <li>
               Profildaten bleiben bis zur Kontolöschung gespeichert.
+            </li>
+            <li>
+              Die Pruefwerte zum Schutz der Anmeldung und nicht abgeschlossene
+              Anmeldungen loeschen wir spaetestens nach 24 Stunden.
             </li>
           </ul>
         </section>
