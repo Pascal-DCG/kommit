@@ -1,10 +1,23 @@
 import { useState } from "react";
-import { Check, Pencil, Trash2 } from "lucide-react";
+import { Check, MapPin, MapPinOff, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useFavoritePlaces } from "@/hooks/use-favorite-places";
 import type { FavoritePlace } from "@/types";
+
+function CoordinatesHint({ known }: { known: boolean }) {
+  const Icon = known ? MapPin : MapPinOff;
+  return (
+    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+      <Icon
+        aria-hidden
+        className={`h-3 w-3 shrink-0 ${known ? "text-success" : ""}`}
+      />
+      {known ? "Mit GPS-Koordinaten" : "Ohne GPS-Koordinaten"}
+    </p>
+  );
+}
 
 export function FavoritePlaces({ userId }: { userId: string }) {
   const { favorites, renameFavorite, removeFavorite } =
@@ -69,6 +82,7 @@ export function FavoritePlaces({ userId }: { userId: string }) {
                     {f.label}
                   </p>
                 )}
+                <CoordinatesHint known={f.lat !== null && f.lng !== null} />
               </div>
               <Button
                 variant="ghost"
