@@ -3,12 +3,74 @@ import { useCallback, useRef, useState } from "react";
 export interface GeocodingResult {
   label: string;
   city: string;
-  lat: number;
-  lng: number;
+  /** null = Freitext, zu dem keine Koordinaten gefunden wurden */
+  lat: number | null;
+  lng: number | null;
 }
 
 const PHOTON_URL = "https://photon.komoot.io/api/";
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse";
+
+interface PhotonFeature {
+  properties: {
+    name?: string;
+    street?: string;
+    housenumber?: string;
+    city?: string;
+    town?: string;
+    village?: string;
+    state?: string;
+  };
+  geometry: { coordinates: [number, number] };
+}
+
+async function fetchPlaces(
+  query: string,
+  signal: AbortSignal,
+): Promise<GeocodingResult[]> {
+  const params = new URLSearchParams({
+    q: query,
+    limit: "5",
+    lang: "de",
+    lat: "48.0",
+    lon: "7.85",
+  });
+
+  const response = await fetch(`${PHOTON_URL}?${params}`, { signal });
+  const data: { features: PhotonFeature[] } = await response.json();
+
+  return data.features.map((feature) => {
+    const p = feature.properties;
+    const parts = [
+      p.name,
+      p.street && p.housenumber ? `${p.street} ${p.housenumber}` : p.street,
+      p.city || p.town || p.village,
+    ].filter(Boolean);
+
+    return {
+      label: [...new Set(parts)].join(", "),
+      city: p.city || p.town || p.village || p.state || "",
+      lat: feature.geometry.coordinates[1],
+      lng: feature.geometry.coordinates[0],
+    };
+  });
+}
+
+/**
+ * Macht aus frei getipptem Text einen Ort. Der Text bleibt als Label erhalten;
+ * Koordinaten (fuers Matching) kommen vom besten Treffer. Schlaegt die Suche
+ * fehl, wird der Ort ohne Koordinaten zurueckgegeben — nie ein Fehler.
+ */
+export async function resolvePlace(text: string): Promise<GeocodingResult> {
+  const label = text.trim();
+  try {
+    const [best] = await fetchPlaces(label, AbortSignal.timeout(4000));
+    if (best) return { ...best, label, city: best.city || label };
+  } catch {
+    // Ortssuche nicht erreichbar -> Freitext genuegt
+  }
+  return { label, city: label, lat: null, lng: null };
+}
 
 export function useGeocoding() {
   const [suggestions, setSuggestions] = useState<GeocodingResult[]>([]);
@@ -27,50 +89,7 @@ export function useGeocoding() {
 
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        q: query,
-        limit: "5",
-        lang: "de",
-        lat: "48.0",
-        lon: "7.85",
-      });
-
-      const response = await fetch(`${PHOTON_URL}?${params}`, {
-        signal: controller.signal,
-      });
-      const data = await response.json();
-
-      const results: GeocodingResult[] = data.features.map(
-        (feature: {
-          properties: {
-            name?: string;
-            street?: string;
-            housenumber?: string;
-            city?: string;
-            town?: string;
-            village?: string;
-            state?: string;
-          };
-          geometry: { coordinates: [number, number] };
-        }) => {
-          const p = feature.properties;
-          const parts = [
-            p.name,
-            p.street && p.housenumber
-              ? `${p.street} ${p.housenumber}`
-              : p.street,
-            p.city || p.town || p.village,
-          ].filter(Boolean);
-
-          return {
-            label: [...new Set(parts)].join(", "),
-            city: p.city || p.town || p.village || p.state || "",
-            lat: feature.geometry.coordinates[1],
-            lng: feature.geometry.coordinates[0],
-          };
-        },
-      );
-
+      const results = await fetchPlaces(query, controller.signal);
       setSuggestions(results);
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
@@ -113,6 +132,7 @@ export function useGeocoding() {
   );
 
   const clearSuggestions = useCallback(() => {
+    abortRef.current?.abort();
     setSuggestions([]);
   }, []);
 

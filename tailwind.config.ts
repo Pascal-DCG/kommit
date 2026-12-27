@@ -44,7 +44,7 @@ export default {
         warning: "hsl(var(--warning))",
       },
       fontFamily: {
-        sans: ['"DM Sans"', "system-ui", "sans-serif"],
+        sans: ['"DM Sans Variable"', "system-ui", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",

@@ -1,4 +1,4 @@
-import type { Listing, Profile } from "@/types";
+import type { FavoritePlace, Listing, Profile } from "@/types";
 import type { User, Session } from "@supabase/supabase-js";
 
 const DEMO_KEY = "kommit_demo";
@@ -132,6 +132,16 @@ const LILIENHOF = {
   lat: 47.9892,
   lng: 7.8627,
 };
+
+export const DEMO_FAVORITES: FavoritePlace[] = [
+  {
+    id: "demo-favorite-00000000-0000-0000-0000-000000000001",
+    user_id: DEMO_USER_ID,
+    name: "Lilienhof",
+    ...LILIENHOF,
+    created_at: daysAgo(10),
+  },
+];
 
 export const DEMO_LISTINGS: Listing[] = [
   {

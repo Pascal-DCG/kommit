@@ -30,3 +30,4 @@ jobs:
           supabase functions deploy send-otp   --project-ref "$PROJECT_REF"
           supabase functions deploy verify-otp --project-ref "$PROJECT_REF"
           supabase functions deploy send-push  --project-ref "$PROJECT_REF"
+          supabase functions deploy delete-account --project-ref "$PROJECT_REF"
