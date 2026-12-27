@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { AdminTable } from "@/components/admin/admin-table";
+import { LegalContactForm } from "@/components/admin/legal-contact-form";
 import { useProfiles } from "@/hooks/use-profiles";
 import { supabase } from "@/lib/supabase";
 import type { Listing } from "@/types";
@@ -42,6 +43,8 @@ export default function AdminPage() {
     <AppShell>
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">Admin-Bereich</h1>
+
+        <LegalContactForm />
 
         {loading ? (
           <div className="flex justify-center py-16">
