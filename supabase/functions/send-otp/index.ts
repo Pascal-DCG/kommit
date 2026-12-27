@@ -1,10 +1,19 @@
 // supabase/functions/send-otp/index.ts
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { ipNetwork, pseudonym } from "../_shared/otp-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
+};
+
+const LIMIT_MESSAGES: Record<string, string> = {
+  phone:
+    "Fuer diese Nummer wurden zu viele Codes angefordert. Bitte versuche es in einer Stunde nochmal.",
+  ip: "Zu viele Anfragen aus deinem Netz. Bitte versuche es in einer Stunde nochmal.",
+  total:
+    "Gerade koennen keine Codes mehr verschickt werden. Bitte versuche es morgen nochmal.",
 };
 
 // Normalisiert auf E.164 (+49...) und entfernt die nationale Trunk-0,
@@ -28,11 +37,42 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const phone = normalizePhoneDE(body.phone);
 
-    if (!phone || !/^\+\d{8,15}$/.test(phone)) {
+    // Wie isValidPhoneDE in der App: nur deutsche Nummern
+    if (!/^\+49\d{6,13}$/.test(phone)) {
       return new Response(
         JSON.stringify({ error: "Ungueltige Telefonnummer" }),
         {
           status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    // Service-Role-Key, umgeht RLS
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, serviceRoleKey);
+
+    // KOSTEN: Limits vor dem Aufruf von Telegram. x-forwarded-for bewusst nicht
+    // nutzen, das kann der Aufrufer selbst setzen.
+    const ip = req.headers.get("cf-connecting-ip")?.trim();
+    if (!ip) console.warn("send-otp: cf-connecting-ip fehlt, kein IP-Limit");
+    const { data: limit, error: limitErr } = await supabase.rpc(
+      "take_otp_send",
+      {
+        p_phone_hash: await pseudonym(phone, serviceRoleKey),
+        p_ip_hash: ip ? await pseudonym(ipNetwork(ip), serviceRoleKey) : null,
+      },
+    );
+    if (limit !== "ok") {
+      if (limitErr) console.error("send-otp: Limit:", limitErr.message);
+      const message = LIMIT_MESSAGES[limit];
+      return new Response(
+        JSON.stringify({
+          error: message ??
+            "Der Code kann gerade nicht verschickt werden. Bitte versuche es spaeter nochmal.",
+        }),
+        {
+          status: message ? 429 : 503,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         },
       );
@@ -67,17 +107,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    // request_id temporaer speichern (mit Service-Role-Key, umgeht RLS)
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-
+    // request_id temporaer speichern; ein neuer Code hat wieder alle Versuche
     const { error: otpErr } = await supabase.from("otp_requests").upsert(
       {
         phone,
         request_id: tgData.result.request_id,
         created_at: new Date().toISOString(),
+        attempts: 0,
       },
       { onConflict: "phone" },
     );
